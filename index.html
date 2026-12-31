@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mendix</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14262e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314262e'/%3E%3Cg transform='translate%284.5 4.8%29 scale%28.86%29'%3E%3Cpath d='M20.0 9.0L0.0 56.0L33.8 56.0L34.1 55.7L22.1 50.6L21.4 50.2L20.8 49.6L20.4 48.9L20.1 48.2L19.9 47.0L20.1 45.8L20.6 44.7L21.4 43.8L22.1 43.4L22.8 43.1L29.8 40.9L27.8 39.8L27.3 39.5L27.0 39.2L26.6 38.5L26.4 38.0L26.4 37.2L26.5 36.7L26.8 36.0L27.3 35.5L32.2 32.0zM64.0 56.0L43.5 17.0L34.0 31.9L34.5 32.2L34.8 32.6L35.0 33.1L35.0 33.9L34.7 34.5L33.4 36.2L40.0 38.6L40.6 39.0L41.2 39.7L41.5 40.3L41.7 41.2L41.7 42.1L41.5 42.7L41.0 43.6L40.6 44.0L39.7 44.5L35.7 46.3L44.0 48.8L44.8 49.3L45.6 49.9L46.2 50.7L46.7 51.5L47.1 53.0L47.0 54.5L46.7 55.5L46.5 56.0z' fill='%23f5f8f9'/%3E%3Cpath d='M17.5 27.0L22.5 40.0L13.0 56.0L33.0 56.0L33.0 55.2L22.4 50.8L21.7 50.4L21.1 49.9L20.6 49.3L20.1 48.2L19.9 47.0L20.1 45.8L20.6 44.7L21.4 43.8L22.1 43.4L22.8 43.1L29.8 40.9L27.8 39.8L27.3 39.5L27.0 39.2L26.6 38.5L26.4 38.0L26.4 37.2L26.5 36.7L26.8 36.0L27.3 35.5L32.2 32.0L20.0 9.0zM42.5 32.0L50.0 43.0L46.7 51.5L47.1 53.0L47.1 54.0L46.9 55.0L46.5 56.0L64.0 56.0L43.5 17.0z' fill='%2386aab8'/%3E%3Cpath d='M33.1 33.2L28.3 36.6L27.9 37.1L27.9 37.6L28.0 38.1L28.5 38.5L33.8 41.2L22.8 44.7L22.0 45.4L21.5 46.2L21.4 47.3L21.7 48.2L22.2 48.8L23.0 49.4L36.4 55.0L35.7 56.0L44.8 56.0L45.4 54.5L45.6 53.9L45.6 53.1L45.4 52.5L45.0 51.5L44.5 51.0L44.0 50.5L43.0 50.1L31.4 46.5L39.3 43.0L39.7 42.7L40.0 42.5L40.1 42.2L40.2 41.7L40.2 41.2L40.0 40.7L39.7 40.3L39.3 40.0L30.9 37.0L33.5 33.7L33.5 33.5L33.5 33.3L33.3 33.2z' fill='%23f4bd1a'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Mendix">
+<link rel="apple-touch-icon" href="icono-192.png">
+<meta name="description" content="Mapa de montaña en 3D: Ordesa, Picos de Europa y Euskal Herria, con rutas, cumbres, refugios y tus propios GPX.">
+<link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css">
+<link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/latin.css">
+<link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/latin-600.css">
+<link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/latin-600.css">
+<style>
+:root{color-scheme:dark;--roca:#14262e;--roca2:#1d343e;--borde:#35505b;--nieve:#f5f8f9;--niebla:#a9bdc5;
+ --gr:#e0313a;--pr:#f4bd1a;--sl:#3fa652;--otra:#4aa8d8;--eq:#ff5fb0;--mia:#b58cff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--roca);color:var(--nieve);font:16px/1.4 Barlow,"Segoe UI",system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+#app{display:grid;height:100%;grid-template-columns:348px minmax(0,1fr)}
+
+aside{display:flex;flex-direction:column;background:var(--roca);border-right:1px solid var(--borde);z-index:5;min-height:0}
+.marca{display:flex;align-items:center;gap:11px;padding:16px 18px 14px}
+.marca svg{width:40px;height:40px;flex:none}
+h1{font:600 30px/1 "Barlow Condensed",Barlow,sans-serif;margin:0}
+.zonas{display:grid;grid-template-columns:.75fr 1.2fr 1.1fr;border-block:1px solid var(--borde)}
+.zonas button{padding:12px 4px;font-size:15px;font-weight:600;color:var(--niebla);border-bottom:3px solid transparent}
+.zonas button+button{border-left:1px solid var(--borde)}
+.zonas button[aria-pressed=true]{color:var(--nieve);background:var(--roca2);border-bottom-color:var(--pr)}
+.listas{display:flex;margin:14px 18px 0;border:1px solid var(--borde);border-radius:4px;overflow:hidden}
+.listas button{flex:1;height:40px;font-weight:600;color:var(--niebla)}.listas button[aria-pressed=true]{background:var(--nieve);color:var(--roca)}
+#carp{margin:10px 18px 0;padding:10px 12px;background:var(--roca2);border-radius:4px;font-size:14px;color:var(--niebla)}#carp .btn{width:100%;margin-top:8px;background:var(--mia);border-color:var(--mia);color:#160d2b}
+.listas button{font-size:14px;padding:0 2px}#info{margin-left:auto;min-height:36px;font-size:14px;padding:0 11px}
+.casa{width:26px;height:24px;background:#f4bd1a;clip-path:polygon(50% 0,100% 42%,86% 42%,86% 100%,14% 100%,14% 42%,0 42%);justify-self:center}.leaflet-marker-icon.casa2{background:#f4bd1a;clip-path:polygon(50% 0,100% 42%,86% 42%,86% 100%,14% 100%,14% 42%,0 42%)}
+.cimaSel.esRef span,.cimaSel.esRef i{background:#f4bd1a}
+#fichaR{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:26px;background:var(--roca);border-top:1px solid var(--borde);padding:16px 20px;max-height:46vh;overflow:auto}#fichaR h2{font:600 27px/1.05 "Barlow Condensed",Barlow,sans-serif;margin:0 0 6px}#fichaR p{margin:0 0 10px;max-width:62ch}#fichaR .datos{grid-template-columns:repeat(3,auto);justify-content:start;gap:4px 30px}
+dialog{border:0;border-radius:6px;padding:0;background:var(--roca);color:var(--nieve);width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 20px 70px #000a}dialog::backdrop{background:#0a161bb8}.dlg{padding:24px 26px}.dlg h2{font:600 32px/1 "Barlow Condensed",Barlow,sans-serif;margin:0 0 12px}.dlg ul{padding-left:20px;margin:0 0 18px}.dlg li{margin:6px 0}.dlg a{color:#8fd0f0}.dlg details{margin-top:18px;font-size:14px;color:var(--niebla)}.dlg summary{cursor:pointer;min-height:36px;display:flex;align-items:center;color:var(--nieve);font-weight:600}
+.tri{width:26px;height:22px;background:#ff5a36;clip-path:polygon(50% 0,100% 100%,0 100%);justify-self:center}
+.cima2{background:#ff5a36;clip-path:polygon(50% 0,100% 100%,0 100%);cursor:pointer}
+.busca{padding:10px 18px 10px}
+.busca input{width:100%;height:44px;border:1px solid var(--borde);border-radius:4px;background:var(--roca2);padding:0 12px}
+.busca input::placeholder{color:var(--niebla)}
+.filtros{display:flex;flex-wrap:wrap;gap:6px;padding:0 18px 12px}
+.filtros button{display:flex;align-items:center;gap:6px;height:34px;padding:0 9px;border:1px solid var(--borde);border-radius:4px;font-size:14px;color:var(--niebla)}
+.filtros button[aria-pressed=true]{color:var(--nieve);background:var(--roca2);border-color:var(--niebla)}
+#cuenta{padding:0 18px 8px;font-size:14px;color:var(--niebla)}
+#lista{flex:1;overflow:auto;list-style:none;margin:0;padding:0;border-top:1px solid var(--borde)}
+#lista button{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:11px 18px;border-bottom:1px solid #24404a}
+#lista button:hover{background:var(--roca2)}
+#lista button[aria-current=true]{background:var(--nieve);color:var(--roca)}
+#lista b{display:block;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+#lista small{font-size:14px;color:var(--niebla)}
+#lista [aria-current=true] small{color:#3d5560}
+#lista .km{font:600 19px "Barlow Condensed",Barlow,sans-serif;white-space:nowrap}
+.vacio{padding:18px;color:var(--niebla)}
+/* marcas de sendero pintadas: blanco + color */
+.marcaS{display:block;width:30px;height:20px;border-radius:2px;background:linear-gradient(#fff 0 44%,#0000 44% 56%,var(--c) 56%);box-shadow:0 0 0 1px #0003}
+.filtros .marcaS{width:18px;height:12px}
+.pie{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 18px;border-top:1px solid var(--borde)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid var(--borde);border-radius:4px;background:var(--roca2);font-weight:600;font-size:15px;text-decoration:none;color:var(--nieve);cursor:pointer;text-align:center;line-height:1.15}
+.btn:hover{border-color:var(--niebla)}
+.btn.fuerte{background:var(--pr);border-color:var(--pr);color:#1c1a10}
+.btn:disabled{opacity:.5;cursor:default}
+label.btn:focus-within{outline:3px solid #fff}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+
+main{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+#mapas{position:relative;display:grid;min-height:0}
+#mapas.m3,#mapas.m2{grid-template-columns:1fr}
+#mapas.md{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.m3 #p2,.m2 #p3{display:none}
+.panel{position:relative;overflow:hidden}
+.md #p2{border-left:3px solid var(--roca)}
+#m3,#m2{position:absolute;inset:0;background:#8fa9b5}
+.barra{position:absolute;z-index:1000;top:14px;right:14px;display:flex;gap:8px}
+.seg{display:flex;background:var(--roca);border-radius:4px;overflow:hidden;box-shadow:0 2px 12px #0005}
+.seg button{height:44px;padding:0 15px;font-weight:600;color:var(--niebla)}
+.seg button[aria-pressed=true]{background:var(--nieve);color:var(--roca)}
+details.capas{position:relative}
+details.capas summary{list-style:none;height:44px;display:flex;align-items:center;padding:0 15px;border-radius:4px;background:var(--roca);font-weight:600;cursor:pointer;box-shadow:0 2px 12px #0005}
+summary::-webkit-details-marker{display:none}
+.caja{position:absolute;right:0;top:52px;width:272px;background:var(--roca);border-radius:4px;padding:14px 16px;box-shadow:0 8px 30px #0007}
+.caja fieldset{border:0;padding:0;margin:0 0 12px}
+.caja legend{font-weight:600;padding:0;margin-bottom:4px}
+.caja label{display:flex;align-items:center;gap:9px;min-height:34px;font-size:15px}
+input[type=radio],input[type=checkbox],input[type=range]{accent-color:var(--pr)}
+input[type=radio],input[type=checkbox]{width:18px;height:18px;margin:0;flex:none}
+.caja input[type=range]{width:100%}
+#abre{display:none}
+
+/* mando del sol */
+#sol{position:absolute;z-index:3;left:14px;bottom:34px;width:min(430px,calc(100% - 76px));background:#14262eeb;border-radius:6px;padding:10px 14px 8px;box-shadow:0 4px 20px #0005}
+.solTop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#hora{font:600 26px/1 "Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
+#solTxt{font-size:14px;color:var(--niebla);flex:1}
+#fecha{height:34px;width:136px;background:var(--roca2);border:1px solid var(--borde);border-radius:4px;padding:0 6px;font-size:14px}
+.arco{position:relative;height:56px;margin-top:4px}
+.arco svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.arco input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.arco:has(:focus-visible){outline:2px solid #fff;outline-offset:3px;border-radius:3px}
+
+#aviso{position:absolute;z-index:1001;left:50%;top:70px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;max-width:min(470px,92%);background:var(--nieve);color:var(--roca);border-radius:4px;padding:11px 14px;font-size:15px;box-shadow:0 6px 26px #0006}
+#aviso button{flex:none;font-weight:600;text-decoration:underline;color:inherit;min-height:32px}
+
+#ficha{display:grid;grid-template-columns:minmax(230px,300px) minmax(0,1fr);gap:22px;background:var(--roca);border-top:1px solid var(--borde);padding:14px 20px}
+#ficha h2{font:600 25px/1.05 "Barlow Condensed",Barlow,sans-serif;margin:0 0 8px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.datos{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:4px 12px;margin:0 0 10px}
+.datos div{display:flex;flex-direction:column-reverse}
+.datos dt{font-size:13px;color:var(--niebla)}
+.datos dd{margin:0;font:600 21px/1.1 "Barlow Condensed",Barlow,sans-serif;white-space:nowrap}
+.acc{display:flex;flex-wrap:wrap;gap:7px}
+.acc .btn{min-height:40px;padding:0 11px;font-size:14px}
+#perfil{position:relative;height:148px;touch-action:none}
+#perfil svg{width:100%;height:100%;display:block}
+#lectura{position:absolute;top:-4px;right:0;font-size:14px;color:var(--niebla)}
+.nota{font-size:13px;color:var(--niebla);margin:6px 0 0}
+
+.maplibregl-ctrl-group{background:var(--roca)!important;border-radius:4px!important}
+.maplibregl-ctrl-group button{width:40px;height:40px}
+.maplibregl-ctrl-group button+button{border-top-color:var(--borde)!important}
+.maplibregl-ctrl-group button span{filter:invert(1)}
+.maplibregl-ctrl-attrib{color:#1d343e;font-size:11px}.maplibregl-ctrl-attrib a{color:#1d343e}
+.leaflet-container{font:inherit}.leaflet-control-attribution{font-size:11px}.leaflet-bar a{background:var(--roca);color:var(--nieve)}.leaflet-bar a:hover{background:var(--roca2);color:#fff}
+.cimaSel{display:flex;flex-direction:column;align-items:center;pointer-events:none}.cimaSel span{background:#ff5a36;color:#1c0d08;padding:5px 11px;border-radius:4px;font-size:16px;white-space:nowrap;box-shadow:0 3px 14px #0007}.cimaSel i{width:3px;height:34px;background:#ff5a36}
+.cursor3{width:20px;height:20px;border-radius:50%;background:var(--pr);border:4px solid #fff;box-shadow:0 1px 8px #000a}
+#yo{position:absolute;z-index:1000;top:70px;right:14px;width:44px;height:44px;border-radius:4px;background:var(--roca);display:grid;place-items:center;box-shadow:0 2px 12px #0005}#yo svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2}#yo[aria-pressed=true]{background:#1f7ae0}
+.yo3{width:22px;height:22px;border-radius:50%;background:#1f7ae0;border:4px solid #fff;box-shadow:0 0 0 6px #1f7ae055,0 1px 8px #000a}
+#solB{display:none}
+@media(max-width:900px),(max-height:520px){
+ #app{grid-template-columns:1fr;height:100dvh}
+ aside{position:fixed;inset:0 max(12%,calc(100% - 420px)) 0 0;transform:translateX(-105%);visibility:hidden;z-index:2000;transition:transform .25s,visibility .25s;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left)}
+ .lista-abierta aside{transform:none;visibility:visible}
+ #velo{position:fixed;inset:0;background:#0008;z-index:1999}
+ #abre{display:flex;position:absolute;z-index:1000;top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));border:0;background:var(--roca);box-shadow:0 2px 12px #0005}
+ .soloAncho{display:none!important}
+ .barra{gap:6px;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right))}.seg button{padding:0 14px}details.capas summary{padding:0 12px}
+ .caja{max-height:calc(100dvh - 150px);overflow:auto}.caja label{min-height:42px}
+ #yo{top:calc(62px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right))}
+ #aviso{top:calc(116px + env(safe-area-inset-top));width:max-content}
+ .filtros button{height:40px}.listas button{height:44px}
+ #sol{left:calc(10px + env(safe-area-inset-left));bottom:12px;padding:0;width:auto;max-width:calc(100% - 76px)}
+ #solB{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;font-weight:600}#solB::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--pr)}
+ #sol .solTop,#sol .arco{display:none}#sol.abierto{width:min(400px,calc(100% - 76px));padding:0 14px 10px}#sol.abierto #solB{padding:0}#sol.abierto .solTop{display:flex}#sol.abierto .arco{display:block}#sol.abierto #hora{display:none}
+ #ficha,#fichaR{grid-template-columns:minmax(0,1fr);gap:6px;padding:12px 14px calc(8px + env(safe-area-inset-bottom));max-height:52dvh;overflow:auto}
+ #ficha h2,#fichaR h2{font-size:23px;margin-bottom:6px}#ficha h2{-webkit-line-clamp:1}
+ .datos{margin-bottom:8px}.acc{flex-wrap:nowrap;overflow-x:auto;margin-inline:-14px;padding:3px 14px;scrollbar-width:none}.acc::-webkit-scrollbar{display:none}.acc .btn{flex:none;min-height:44px}
+ #perfil{height:96px}#fichaR p{margin-bottom:6px}
+ .maplibregl-ctrl-zoom-in,.maplibregl-ctrl-zoom-out{display:none!important}.leaflet-control-zoom{display:none}
+}
+@media(max-height:520px){#ficha{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}#perfil{height:120px}.nota{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<aside aria-label="Rutas">
+  <div class="marca">
+    <svg viewBox="0 8 64 49" aria-hidden="true"><path d="M20.0 9.0L0.0 56.0L33.8 56.0L34.1 55.7L22.1 50.6L21.4 50.2L20.8 49.6L20.4 48.9L20.1 48.2L19.9 47.0L20.1 45.8L20.6 44.7L21.4 43.8L22.1 43.4L22.8 43.1L29.8 40.9L27.8 39.8L27.3 39.5L27.0 39.2L26.6 38.5L26.4 38.0L26.4 37.2L26.5 36.7L26.8 36.0L27.3 35.5L32.2 32.0zM64.0 56.0L43.5 17.0L34.0 31.9L34.5 32.2L34.8 32.6L35.0 33.1L35.0 33.9L34.7 34.5L33.4 36.2L40.0 38.6L40.6 39.0L41.2 39.7L41.5 40.3L41.7 41.2L41.7 42.1L41.5 42.7L41.0 43.6L40.6 44.0L39.7 44.5L35.7 46.3L44.0 48.8L44.8 49.3L45.6 49.9L46.2 50.7L46.7 51.5L47.1 53.0L47.0 54.5L46.7 55.5L46.5 56.0z" fill="#f5f8f9"/><path d="M17.5 27.0L22.5 40.0L13.0 56.0L33.0 56.0L33.0 55.2L22.4 50.8L21.7 50.4L21.1 49.9L20.6 49.3L20.1 48.2L19.9 47.0L20.1 45.8L20.6 44.7L21.4 43.8L22.1 43.4L22.8 43.1L29.8 40.9L27.8 39.8L27.3 39.5L27.0 39.2L26.6 38.5L26.4 38.0L26.4 37.2L26.5 36.7L26.8 36.0L27.3 35.5L32.2 32.0L20.0 9.0zM42.5 32.0L50.0 43.0L46.7 51.5L47.1 53.0L47.1 54.0L46.9 55.0L46.5 56.0L64.0 56.0L43.5 17.0z" fill="#86aab8"/><path d="M33.1 33.2L28.3 36.6L27.9 37.1L27.9 37.6L28.0 38.1L28.5 38.5L33.8 41.2L22.8 44.7L22.0 45.4L21.5 46.2L21.4 47.3L21.7 48.2L22.2 48.8L23.0 49.4L36.4 55.0L35.7 56.0L44.8 56.0L45.4 54.5L45.6 53.9L45.6 53.1L45.4 52.5L45.0 51.5L44.5 51.0L44.0 50.5L43.0 50.1L31.4 46.5L39.3 43.0L39.7 42.7L40.0 42.5L40.1 42.2L40.2 41.7L40.2 41.2L40.0 40.7L39.7 40.3L39.3 40.0L30.9 37.0L33.5 33.7L33.5 33.5L33.5 33.3L33.3 33.2z" fill="#f4bd1a"/></svg>
+    <h1>Mendix</h1><button class="btn" id="info">Info</button>
+  </div>
+  <div class="zonas" id="zonas"></div>
+  <div class="listas" id="listas"><button data-l="rutas">Rutas<span id="nR"></span></button><button data-l="cumbres">Cumbres</button><button data-l="refugios">Refugios</button><button data-l="mias">Mis GPX<span id="nM"></span></button></div>
+  <div id="carp" hidden><span id="carpT"></span><button class="btn" id="carpB"></button></div>
+  <div class="busca"><input id="q" type="search" placeholder="Busca por nombre o código" aria-label="Busca por nombre o código"></div>
+  <div class="filtros" id="filtros"></div>
+  <div id="cuenta" role="status">Cargando rutas…</div>
+  <ul id="lista"></ul>
+  <div class="pie">
+    <button class="btn" id="aqui">Buscar aquí</button>
+    <label class="btn">Abrir GPX<input type="file" id="gpx" accept=".gpx,application/gpx+xml" multiple></label>
+  </div>
+</aside>
+<main>
+  <div id="mapas" class="m3">
+    <div class="panel" id="p3"><div id="m3"></div>
+      <div id="sol"><button id="solB" aria-expanded="false"></button>
+        <div class="solTop"><span id="hora"></span><span id="solTxt"></span><input type="date" id="fecha" aria-label="Fecha"></div>
+        <div class="arco"><svg id="arco" aria-hidden="true"></svg><input type="range" id="min" min="0" max="1435" step="5" aria-label="Hora del día"></div>
+      </div>
+    </div>
+    <div class="panel" id="p2"><div id="m2"></div></div>
+    <button class="btn" id="abre">Explorar</button>
+    <button id="yo" aria-pressed="false" aria-label="Mi posición" title="Mi posición"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg></button>
+    <div class="barra">
+      <div class="seg" id="modos"><button data-m="m3">3D</button><button data-m="md" class="soloAncho">Dividida</button><button data-m="m2">2D</button></div>
+      <details class="capas"><summary>Capas</summary><div class="caja">
+        <fieldset id="c3"><legend>Mapa 3D</legend>
+          <label><input type="radio" name="c3" value="foto" checked>Foto aérea</label>
+          <label><input type="radio" name="c3" value="mtn">Mapa topográfico del IGN</label></fieldset>
+        <fieldset id="c2"><legend>Mapa 2D</legend>
+          <label><input type="radio" name="c2" value="otm" checked>OpenTopoMap (datos OSM)</label>
+          <label><input type="radio" name="c2" value="mtn">Mapa topográfico del IGN</label>
+          <label><input type="radio" name="c2" value="foto">Foto aérea</label>
+          <label><input type="checkbox" id="wmt" checked>Todos los senderos señalizados</label></fieldset>
+        <fieldset><legend>Vista 3D</legend>
+          <label><input type="checkbox" id="nombres" checked>Montes y refugios</label>
+          <label><input type="checkbox" id="verPue" checked>Ciudades y pueblos</label>
+          <label><input type="checkbox" id="verMia" checked>Mis GPX</label>
+          <label><input type="checkbox" id="orbita">Girar alrededor</label>
+          <label for="exag">Relieve <b id="exagv">1,0×</b></label>
+          <input type="range" id="exag" min="1" max="2" step=".1" value="1"></fieldset>
+      </div></details>
+      <button class="btn soloAncho" id="full" style="border:0;background:var(--roca)">Pantalla completa</button>
+    </div>
+    <div id="aviso" role="status" hidden><span></span><button></button></div>
+  </div>
+  <section id="fichaR" aria-label="Refugio elegido" hidden>
+    <div><h2 id="rNom"></h2><p id="rTxt"></p></div>
+    <div><dl class="datos"><div><dt>Altitud</dt><dd id="rAlt"></dd></div><div><dt>Plazas</dt><dd id="rPla"></dd></div><div><dt>Noche</dt><dd id="rPre"></dd></div></dl><p><b>Subida:</b> <span id="rRut"></span></p>
+      <div class="acc"><a class="btn fuerte" id="rUrl" target="_blank" rel="noopener">Ver ruta en Wikiloc</a><button class="btn" id="rCie">Cerrar</button></div><p class="nota">Antes de ir, confirma que sigue abierto y en buen estado.</p></div>
+  </section>
+  <section id="ficha" aria-label="Ruta elegida" hidden>
+    <div><h2 id="fNom"></h2>
+      <dl class="datos"><div><dt>Distancia</dt><dd id="fKm"></dd></div><div><dt>Subida</dt><dd id="fUp"></dd></div><div><dt>Bajada</dt><dd id="fDn"></dd></div><div><dt>Tiempo</dt><dd id="fT"></dd></div></dl>
+      <div class="acc"><button class="btn fuerte" id="vuela">Recorrer en 3D</button><button class="btn" id="baja">Descargar GPX</button><button class="btn" id="guarda">Guardar sin cobertura</button><button class="btn" id="completa">Ruta completa</button><a class="btn" id="osmand" target="_blank" rel="noopener">Ver en OsmAnd</a><button class="btn" id="quita">Quitar de la app</button><button class="btn" id="cierra">Cerrar</button></div>
+      <p class="nota" id="fNota"></p></div>
+    <div id="perfil" tabindex="0" role="img" aria-label="Perfil de altitud. Usa las flechas para recorrerlo."><svg></svg><div id="lectura"></div></div>
+  </section>
+</main>
+</div>
+<div id="velo" hidden></div>
+<dialog id="dlg" aria-labelledby="dT"><div class="dlg">
+  <h2 id="dT">Antes de salir al monte</h2>
+  <p><b>Este mapa sirve para planificar, no para orientarte allí.</b> Las rutas las dibujan voluntarios: puede haber tramos mal trazados, cortados o pasos difíciles sin marcar.</p>
+  <ul><li>Los tiempos y desniveles son estimaciones y no cuentan paradas, nieve ni mal tiempo.</li><li>Que una ruta aparezca aquí no significa que esté abierta o en buen estado, ni que sea adecuada para ti.</li><li>Consulta la previsión, el boletín de aludes en invierno y una fuente local. Lleva mapa y batería.</li><li>En una emergencia, llama al 112.</li></ul>
+  <button class="btn fuerte" id="dOk">Entendido</button> <button class="btn" id="dIns" hidden>Instalar la app</button>
+  <p class="nota" id="dIos" hidden>Para tenerla como app en el iPhone, ábrela en Safari, pulsa Compartir y elige «Añadir a pantalla de inicio».</p>
+  <details><summary>Fuentes y privacidad</summary>
+    <p>Rutas, refugios y pueblos: © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL). <span id="dF"></span></p>
+    <p>Foto y mapa de España: PNOA y MTN, CC BY 4.0 <a href="https://www.scne.es" target="_blank" rel="noopener">scne.es</a>. Foto de Francia: IGN France. Satélite: Sentinel-2 cloudless, EOX. Mapa 2D: OpenTopoMap (CC BY-SA) y Waymarked Trails. Relieve: Terrain Tiles. Cimas vascas: catálogo de la EMF. Pueblos: GeoNames (CC BY). Frontera: Natural Earth.</p>
+    <p>Tus GPX y tu posición se quedan en tu dispositivo y no se envían a ningún sitio. Los mapas se descargan de esos servicios, que ven tu dirección IP como cualquier web que visitas.</p>
+  </details></div></dialog>
+
+<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const chico = matchMedia('(max-width:900px),(max-height:520px)'), tactil = matchMedia('(pointer:coarse)').matches, web = /^http/.test(location.protocol);
+const calma = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const num = (n,d=0) => n.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+const RAD = Math.PI/180;
+
+/* ---------- datos fijos ---------- */
+/*<datos> lo leen la app y herramientas/datos.mjs */
+const NOMBRE = 'Mendix';
+const CAJAS = {ordesa:[-0.16,42.58,0.14,42.74],picos:[-5.05,43.08,-4.62,43.30],eh:[-3.46,42.44,-0.70,43.50]};
+// Cimas: catálogo oficial de la federación vasca de montaña (EMF, 2018). [nombre, lon, lat, altitud, territorio]
+const CIMAS = [["Gorbeia",-2.78118,43.03391,1482,"Araba y Bizkaia"],["Anboto",-2.59648,43.08795,1331,"Bizkaia"],["Aitxuri",-2.32997,42.95878,1551,"Gipuzkoa"],["Aizkorri",-2.3254,42.95119,1523,"Gipuzkoa"],["Aratz",-2.30493,42.92094,1445,"Araba"],["Txindoki",-2.0878,43.02259,1342,"Gipuzkoa"],["Ganboa",-2.06401,43.00509,1413,"Gipuzkoa"],["Hernio",-2.15275,43.17027,1078,"Gipuzkoa"],["Erlo (Izarraitz)",-2.28043,43.20658,1030,"Gipuzkoa"],["Udalatx",-2.51368,43.09002,1120,"Bizkaia y Gipuzkoa"],["Ganekogorta",-2.97952,43.20229,999,"Bizkaia"],["Oiz",-2.59133,43.22758,1026,"Bizkaia"],["Sollube",-2.76379,43.37144,684,"Bizkaia"],["Jata",-2.84209,43.40399,598,"Bizkaia"],["Kolitza",-3.25068,43.20075,883,"Bizkaia"],["Lekanda",-2.79513,43.06735,1309,"Bizkaia"],["Alluitz",-2.62396,43.11008,1034,"Bizkaia"],["Untzillatx",-2.64528,43.12774,941,"Bizkaia"],["Mugarra",-2.68081,43.15143,969,"Bizkaia"],["Zalama",-3.41572,43.13394,1343,"Bizkaia"],["Iturrigorri",-3.07329,43.01787,1073,"Araba y Bizkaia"],["Uzturre",-2.04749,43.15394,730,"Gipuzkoa"],["Adarra",-1.96146,43.20662,819,"Gipuzkoa"],["Jaizkibel",-1.85596,43.34528,545,"Gipuzkoa"],["Erroilbide (Aiako Harria)",-1.78539,43.28167,832,"Gipuzkoa"],["Larrun",-1.63558,43.30903,900,"Lapurdi y Nafarroa"],["Mondarrain",-1.43241,43.30186,749,"Lapurdi"],["Artzamendi",-1.40846,43.28287,926,"Lapurdi"],["Baigura",-1.29291,43.29048,897,"Lapurdi y Nafarroa Beherea"],["Iparla",-1.37836,43.22822,1049,"Nafarroa Beherea y Nafarroa"],["Okabe",-1.10737,43.03243,1466,"Nafarroa Beherea"],["Orhi",-1.00575,42.98731,2019,"Zuberoa y Nafarroa"],["Lakhura",-0.83736,42.95557,1877,"Zuberoa"],["Ezkaurre",-0.84117,42.85305,2045,"Nafarroa"],["Hiru Erregeen Mahaia",-0.7274,42.91929,2446,"Nafarroa"],["Otsogorrigaina",-0.92009,42.95814,1920,"Nafarroa"],["Kartxela",-0.88983,42.95162,1979,"Nafarroa"],["Auñamendi",-0.72073,42.94429,2504,"Zuberoa y Bearn"],["Urkulu",-1.24119,43.0456,1423,"Nafarroa"],["Saioa",-1.55919,43.04594,1418,"Nafarroa"],["Mendaur",-1.71927,43.15545,1131,"Nafarroa"],["Aizkolegi",-1.58959,43.19076,841,"Nafarroa"],["Beriain (San Donato)",-1.98015,42.88831,1493,"Nafarroa"],["Putterri",-2.05674,42.9704,1299,"Nafarroa"],["Txurregi",-1.85611,42.88177,1128,"Nafarroa"],["Higa de Monreal",-1.53111,42.69605,1295,"Nafarroa"],["Montejurra",-2.04469,42.63054,1045,"Nafarroa"],["Joar (Ioar)",-2.34829,42.63438,1417,"Araba y Nafarroa"],["Lapoblación",-2.46193,42.60819,1244,"Nafarroa"],["Palomares",-2.60265,42.60203,1443,"Araba"],["Peña del León",-2.55842,42.60561,1392,"Araba"],["Toloño",-2.76415,42.62286,1277,"Araba"],["Kapildui",-2.53765,42.76619,1176,"Araba"],["Zaldiaran",-2.73662,42.79473,978,"Araba"],["Ganalto",-2.84106,42.91349,898,"Araba"],["Ungino",-3.10145,43.03239,1099,"Araba"],["Eskutxi",-3.12171,43.03981,1185,"Araba"],["Arlas",-0.75173,42.96743,2044,"Nafarroa"]];
+// [nombre, lon, lat, altitud, zona, plazas, ruta, precio, por qué ir, enlace]
+const REFUGIOS = [["Baiau",1.42923,42.59753,2517,"Pirineo español","9","7 km solo ida, +716 m","Gratis","Metálico, sobre un lago y al pie del Comapedrosa.","https://www.wikiloc.com/hiking-trails/tram-1-vallferrera-refugi-baiau-comapedrosa-73988453"],["La Estiva",0.10668,42.6836,2070,"Pirineo español","15-20","13,4 km, +875 m","Gratis","Monte Perdido enfrente; chimenea, mesa y fuente a 150 m.","https://www.wikiloc.com/hiking-trails/huesca-la-larri-refugio-estiva-184512186"],["Mataró (Gerber)",0.9909,42.61771,2460,"Pirineo español","Unas 10","Ida y vuelta, unos +560 m","Gratis","Un lago tras otro; al final toca usar las manos.","https://www.wikiloc.com/hiking-trails/200629-vall-i-estany-de-gerber-estany-de-lilla-i-refugi-mataro-52631076"],["Baborte",1.36225,42.64667,2400,"Pirineo español","8","10,9 km, +844 m","Gratis","Circo solitario con lago.","https://es.wikiloc.com/rutas-senderismo/estany-i-circ-de-baborte-116559141"],["Besiberri",0.80921,42.60461,2220,"Pirineo español","18","12,6 km, +754 m","Gratis","Hayedo, lago y tresmiles.","https://www.wikiloc.com/hiking-trails/parking-conangles-estany-besiberri-refugio-besiberri-sud-y-vuelta-53622409"],["Bramatuero Alto",-0.19678,42.78797,2519,"Pirineo español","6","22 km, +1.330 m","Gratis","Construcción de 2018, junto al embalse.","https://www.wikiloc.com/hiking-trails/panticosa-bramatuero-alto-40619595"],["Packe",0.08368,42.83281,2495,"Pirineo francés","8","19,2 km, +1.080 m","8 €","De 1895, con forma de ojiva; estufa y leña en marzo de 2026.","https://www.wikiloc.com/hiking-trails/le-refuge-de-packe-222829784"],["Tuquerouye",0.04035,42.69791,2666,"Pirineo francés","12","22 km, +1.218 m","10 €","El más alto y antiguo del Pirineo. Se llega por un corredor de unos 300 m muy empinado: con nieve exige crampones, piolet y saber usarlos. Su estufa figuraba averiada en mayo de 2026.","https://fr.wikiloc.com/itineraires-randonnee/refuge-de-tuquerouye-et-lac-du-marbore-depuis-le-lac-des-gloriettes-82170201"],["Ledormeur",-0.26451,42.85555,1970,"Pirineo francés","8-12","9,3 km, +497 m","5 €","El más asequible, bajo el Balaïtous.","https://www.wikiloc.com/hiking-trails/refuge-ledormeur-1917m-7238586"],["Ordiales",-5.01153,43.22503,1714,"Picos de Europa","6-7","15,8 km, +797 m","Gratis","Junto al mirador. No hay agua cerca: cárgala en Vegarredonda.","https://es.wikiloc.com/rutas-senderismo/parking-pandecarmencangas-de-onis-refugio-de-vegarredonda-mirador-dordiales-amieva-ida-y-vuelta-51376554"],["Vega Huerta",-4.96057,43.19192,2038,"Picos de Europa","4","17,4 km, +1.153 m, difícil","Gratis","Bajo la cara sur de Peña Santa. Su fuente quedó bajo sospecha en verano de 2026 por casos de gastroenteritis: lleva agua o pregunta antes en Vegabaño.","https://www.wikiloc.com/hiking-trails/vegabano-refugio-vega-huerta-vegabano-19558369"],["Liordes",-4.84963,43.15179,1860,"Picos de Europa","4-6","13 km, +1.215 m, difícil","Gratis","Cabaña de piedra en una vega enorme; se duerme en el suelo.","https://es.wikiloc.com/rutas-senderismo/fuente-de-tornos-de-liordes-vega-liordes-canal-de-pedabejo-81545957"],["Cabaña Verónica",-4.83418,43.17613,2325,"Picos de Europa","6","10,4 km, +500 m desde el teleférico","15 €, o 12 € federados","Cúpula de un portaaviones; con guarda de Semana Santa a octubre.","https://es.wikiloc.com/rutas-senderismo/cabana-veronica-desde-teleferico-de-fuente-de-122468370"],["Refugio de Aizkorri",-2.32502,42.95109,1523,"Montes de Euskadi","Unas 8","16,5 km, +908 m","Gratis","Casi en la cumbre, con ermita y chimenea; sin agua cerca.","https://es.wikiloc.com/rutas-senderismo/clasica-al-aizkorri-desde-el-santuario-de-aranzazu-10392646"],["Errenaga (Igaratza)",-2.04151,42.98338,1226,"Montes de Euskadi","Unas 6","18,5 km, +769 m","Gratis","Hayedo y pastos; chimenea y fuente. El libre es el edificio más al sur.","https://es.wikiloc.com/rutas-senderismo/lizarrusti-igaratza-lareo-luzarrusti-20944442"],["San Juan (Toloño)",-2.58976,42.60381,1050,"Montes de Euskadi","Sin dato","2,5 km desde el aparcamiento","Gratis","Casita en un hayedo, con fuente.","https://atrochando.com/refugio-libre-de-san-juan/"],["La Llana (Ioar)",-2.34132,42.63801,1220,"La Rioja y Rioja Alavesa","Sin dato","16,3 km, +861 m","Gratis","Muy cuidado, con chimenea, leña y altillo para dormir.","https://es.wikiloc.com/rutas-senderismo/ioar-y-refugio-la-llana-desde-santikurutze-kanpezu-santa-cruz-de-campezo-160037158"],["Bonicaparra",-2.96249,42.31266,1265,"La Rioja y Rioja Alavesa","8","13,6 km, +737 m","Gratis","Entre hayedos, con fuente y chimenea; también se llega en coche.","https://es.wikiloc.com/rutas-senderismo/ezcaray-refugio-bonicaparra-2597787"],["Zabárrula",-3.05167,42.36639,1176,"La Rioja y Rioja Alavesa","8","15,6 km, +540 m","Gratis","Casita de piedra con chimenea, en los Montes de Ayago.","https://es.wikiloc.com/rutas-senderismo/ojacastro-amunartia-zabarrula-ojacastro-58005697"],["Ocijo",-2.91006,42.21677,0,"La Rioja y Rioja Alavesa","10","21,6 km, +1.068 m, difícil","Gratis","En un collado sobre Valvanera; chimenea. De los dos edificios, el abierto es el grande.","https://www.wikiloc.com/hiking-trails/valvanera-collado-ocijo-gomare-rio-valvanera-valvanera-16837035"],["Llano de la Casa",-3.07522,42.20607,1208,"La Rioja y Rioja Alavesa","Sin dato","39 km en BTT, +573 m","Gratis","De los refugios libres más grandes, con cuatro chimeneas.","https://es.wikiloc.com/rutas-mountain-bike/ezcaray-refugio-llano-de-la-casa-por-la-herradura-vuelta-por-carretera-182301010"]];
+const cajaDe = p => [p.x-.09,p.y-.062,p.x+.09,p.y+.062];
+const claveDe = p => 'z-'+p.n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const enBBox = c => [c[1],c[0],c[3],c[2]].map(v=>v.toFixed(4)).join();
+const consulta = c => { const b = enBBox(c); return `[out:json][timeout:90];rel[type=route][route~"^(hiking|foot)$"](${b});out geom(${b});(way[highway=via_ferrata](${b});way[highway=path][~"^(safety_rope|rungs|ladder|assisted_trail)$"~"^yes$"](${b}););out geom;(node[natural=peak][name][ele](${b});nwr[tourism~"^(alpine_hut|wilderness_hut)$"][name](${b});node[place~"^(city|town|village|hamlet)$"][name](${b}););out center tags;`; };
+const consultaPueblos = () => { const b = enBBox(CAJAS.eh); return `[out:json][timeout:60];(node[place~"^(city|town)$"][name](${b});node[place=village][name~"^(Isaba|Izaba|Roncal|Erronkari|Ochagav|Otsagabia|Orreaga|Roncesvalles|Lesaka|Leitza|Otxandio|Areatza|Balmaseda|Zegama|Murgia|Markina)"](${b}););out center tags;`; };
+// formato compacto: coordenadas enteras (1e-5 grados) en fila; 0,0 = punto fuera de la zona
+const TAGS = ['type','route','network','ref','name','name:es','name:eu','highway','natural','tourism','place','ele'];
+const compacta = es => es.map(e=>{ const o = {t:e.type[0],i:e.id,g:{}}, f = g => g.flatMap(p=>p?[Math.round(p.lat*1e5),Math.round(p.lon*1e5)]:[0,0]); for(const k of TAGS) if(e.tags&&e.tags[k]) o.g[k] = e.tags[k];
+  if(e.members) o.m = e.members.filter(m=>m.type==='way').map(m=>m.geometry?[m.role||'',f(m.geometry)]:[m.role||'']); else if(e.geometry) o.w = f(e.geometry); else { const p = e.center||e; o.p = [Math.round(p.lat*1e5),Math.round(p.lon*1e5)]; } return o; });
+const expande = es => es.map(o=>{ const f = a => { const g = []; for(let i=0;i<a.length;i+=2) g.push(a[i]||a[i+1]?{lat:a[i]/1e5,lon:a[i+1]/1e5}:null); return g; }, e = {type:{n:'node',w:'way',r:'relation'}[o.t],id:o.i,tags:o.g};
+  if(o.m) e.members = o.m.map(([role,a])=>a?{type:'way',role,geometry:f(a)}:{type:'way',role}); if(o.w) e.geometry = f(o.w); if(o.p){ e.lat = o.p[0]/1e5; e.lon = o.p[1]/1e5; } return e; });
+/*</datos>*/
+const ZONAS = {
+  ordesa:{nombre:'Ordesa',caja:CAJAS.ordesa,ini:{center:[-0.02,42.62],zoom:11.2,bearing:4.3,pitch:59},vista:{center:[-0.028,42.656],zoom:12.7,bearing:62,pitch:77}},
+  picos:{nombre:'Picos de Europa',caja:CAJAS.picos,ini:{center:[-4.83,43.14],zoom:10.8,bearing:0,pitch:58},vista:{center:[-4.822,43.197],zoom:12.6,bearing:200,pitch:77}},
+  eh:{nombre:'Euskal Herria',amplia:true,caja:CAJAS.eh,ini:{center:[-2.1,42.9],zoom:8,bearing:0,pitch:50},vista:{center:[-2.13,42.98],zoom:Math.max(7.6,Math.min(8.9,8.75+Math.log2(Math.min(1.1,(innerWidth>900?innerWidth-348:innerWidth)/1000)))),bearing:0,pitch:55}}
+};
+const PUEBLOS = [["Bilbao",-2.925,43.263,1],["Vitoria-Gasteiz",-2.673,42.85,1],["Pamplona / Iruña",-1.643,42.817,1],["Donostia / San Sebastián",-1.975,43.313,1],["Baiona",-1.473,43.493,1],["Logroño",-2.45,42.467,1],["Biarritz",-1.557,43.481,2],["Irun",-1.789,43.339,2],["Barakaldo",-2.988,43.296,2],["Getxo",-3.011,43.357,2],["Durango",-2.634,43.171,2],["Eibar",-2.472,43.185,2],["Arrasate / Mondragón",-2.49,43.064,2],["Tolosa",-2.078,43.135,2],["Laudio / Llodio",-2.962,43.143,2],["Bermeo",-2.722,43.421,2],["Gernika-Lumo",-2.683,43.317,2],["Zarautz",-2.17,43.284,2],["Azpeitia",-2.267,43.182,2],["Beasain",-2.201,43.05,2],["Bergara",-2.417,43.115,2],["Estella-Lizarra",-2.032,42.672,2],["Tafalla",-1.674,42.527,2],["Altsasu",-2.165,42.9,2],["Sangüesa / Zangoza",-1.283,42.575,2],["Miranda de Ebro",-2.947,42.687,2],["Donibane Lohizune",-1.663,43.389,2],["Donibane Garazi",-1.237,43.165,2],["Maule",-0.887,43.224,2],["Amurrio",-3.0,43.05,2],["Agurain / Salvatierra",-2.391,42.852,2],["Laguardia",-2.585,42.555,2],["Elizondo",-1.518,43.148,2],["Oñati",-2.41,43.033,2],["Hondarribia",-1.796,43.369,2],["Hernani",-1.976,43.266,3],["Galdakao",-2.843,43.231,3],["Mungia",-2.845,43.355,3],["Lekeitio",-2.505,43.364,3],["Ondarroa",-2.417,43.317,3],["Zumaia",-2.253,43.295,3],["Azkoitia",-2.311,43.177,3],["Elgoibar",-2.413,43.216,3],["Zumarraga",-2.314,43.089,3],["Ordizia",-2.176,43.054,3],["Zegama",-2.291,42.976,3],["Idiazabal",-2.234,43.012,3],["Elorrio",-2.541,43.129,3],["Amorebieta-Etxano",-2.733,43.217,3],["Urduña / Orduña",-3.01,42.994,3],["Murgia",-2.819,42.957,3],["Araia",-2.313,42.893,3],["Labastida / Bastida",-2.796,42.59,3],["Oion / Oyón",-2.436,42.506,3],["Haro",-2.848,42.576,3],["Bera",-1.686,43.282,3],["Kanbo",-1.402,43.358,3],["Hazparne",-1.305,43.384,3],["Hendaia",-1.774,43.358,3],["Puente la Reina / Gares",-1.814,42.673,3],["Balmaseda",-3.2,43.2,3],["Markina-Xemein",-2.5,43.267,3],["Jaca",-0.55,42.569,1],["Sabiñánigo",-0.366,42.519,2],["Aínsa",0.14,42.415,2],["Torla-Ordesa",-0.1121,42.6277,2],["Broto",-0.124,42.604,2],["Bielsa",0.219,42.633,2],["Biescas",-0.321,42.629,2],["Sallent de Gállego",-0.334,42.771,2],["Cauterets",-0.117,42.883,2],["Luz-Saint-Sauveur",-0.003,42.872,2],["Saint-Lary-Soulan",0.322,42.817,2],["Boltaña",0.068,42.446,3],["Fiscal",-0.121,42.496,3],["Canfranc",-0.526,42.716,3],["Cangas de Onís",-5.129,43.351,1],["Potes",-4.621,43.155,1],["Llanes",-4.755,43.42,1],["Carreña",-4.846,43.317,2],["Posada de Valdeón",-4.921,43.152,2],["Oseja de Sajambre",-5.038,43.137,3],["Camaleño",-4.694,43.151,3],["Tresviso",-4.668,43.258,3]];
+// Frontera España-Francia (Natural Earth), para que cada lado use su propia foto aérea
+const FRONTERA = [[-1.7946,43.3852],[-1.7982,43.375],[-1.7982,43.3531],[-1.7982,43.3413],[-1.7694,43.3311],[-1.755,43.3193],[-1.7514,43.2991],[-1.7514,43.294],[-1.7478,43.2906],[-1.737,43.2923],[-1.7262,43.2974],[-1.7046,43.2991],[-1.683,43.3041],[-1.6722,43.3041],[-1.6542,43.2974],[-1.6434,43.2923],[-1.6434,43.2872],[-1.647,43.2822],[-1.647,43.272],[-1.6398,43.2552],[-1.6326,43.2518],[-1.6218,43.2467],[-1.611,43.245],[-1.6002,43.2467],[-1.5858,43.2518],[-1.5822,43.2602],[-1.575,43.2771],[-1.5606,43.2839],[-1.539,43.2839],[-1.5066,43.2771],[-1.467,43.2602],[-1.4562,43.2619],[-1.4454,43.2653],[-1.431,43.2653],[-1.4022,43.2433],[-1.3986,43.2062],[-1.4094,43.1673],[-1.4274,43.1353],[-1.4382,43.1234],[-1.4814,43.0897],[-1.4886,43.0812],[-1.4742,43.061],[-1.4562,43.0458],[-1.4346,43.0356],[-1.4094,43.0306],[-1.3842,43.0289],[-1.3662,43.0339],[-1.359,43.0475],[-1.3554,43.0728],[-1.3482,43.093],[-1.3302,43.1066],[-1.3086,43.1133],[-1.287,43.1099],[-1.3086,43.0964],[-1.3158,43.0829],[-1.3122,43.0694],[-1.2942,43.0559],[-1.2762,43.0475],[-1.2186,43.039],[-1.1826,43.0255],[-1.1502,43.0052],[-1.1106,43.0086],[-1.1034,43.0052],[-1.0854,42.9985],[-1.0782,42.9934],[-1.0458,42.99],[-1.0278,42.9867],[-1.017,42.9765],[-0.981,42.9563],[-0.945,42.9478],[-0.8622,42.9428],[-0.7866,42.9529],[-0.7614,42.9461],[-0.7434,42.9191],[-0.7398,42.9107],[-0.7398,42.9039],[-0.7434,42.8989],[-0.747,42.8938],[-0.7398,42.8854],[-0.729,42.8769],[-0.7218,42.8769],[-0.711,42.8769],[-0.7002,42.8769],[-0.6678,42.86],[-0.6498,42.8499],[-0.6102,42.8111],[-0.6066,42.8077],[-0.6102,42.8026],[-0.6102,42.7992],[-0.603,42.7975],[-0.5886,42.7975],[-0.5814,42.7959],[-0.5778,42.7891],[-0.5778,42.784],[-0.5778,42.7773],[-0.5706,42.7722],[-0.5598,42.7739],[-0.5454,42.7824],[-0.5346,42.784],[-0.5346,42.8077],[-0.5094,42.8077],[-0.4554,42.7891],[-0.423,42.7908],[-0.4014,42.8009],[-0.351,42.8296],[-0.3438,42.8229],[-0.3366,42.8246],[-0.3294,42.833],[-0.3222,42.8431],[-0.3078,42.8313],[-0.3042,42.8313],[-0.2466,42.8043],[-0.2358,42.7857],[-0.207,42.784],[-0.1782,42.7891],[-0.1602,42.7959],[-0.1638,42.7773],[-0.1566,42.7604],[-0.1458,42.7452],[-0.1278,42.7351],[-0.1242,42.73],[-0.1206,42.7233],[-0.1206,42.7165],[-0.1098,42.7131],[-0.0954,42.7114],[-0.0882,42.7064],[-0.0846,42.7013],[-0.0774,42.6962],[-0.0378,42.6844],[-0.0054,42.6878],[0.0738,42.7081],[0.135,42.7148],[0.153,42.7249],[0.1674,42.7266],[0.2214,42.7165],[0.2394,42.7097],[0.261,42.6827],[0.2754,42.6692],[0.2898,42.6709],[0.3186,42.6996],[0.3366,42.7131],[0.3546,42.7182],[0.3834,42.6996],[0.3834,42.6962],[0.3834,42.6929],[0.3834,42.6878],[0.3906,42.6844],[0.4086,42.6827],[0.4302,42.6827],[0.4662,42.6912],[0.4842,42.6861],[0.6066,42.6878],[0.6426,42.6844],[0.657,42.6878],[0.6642,42.6962],[0.6642,42.6979],[0.6678,42.7148],[0.6606,42.73],[0.6462,42.7418],[0.6318,42.7452],[0.639,42.7553],[0.6426,42.7587],[0.6498,42.7638],[0.639,42.7739],[0.6534,42.8026],[0.6498,42.8246],[0.657,42.8381],[0.6786,42.8448],[0.7074,42.8465],[0.7254,42.8448],[0.7578,42.8347],[0.7758,42.833],[0.7974,42.833],[0.8118,42.8313],[0.855,42.8127],[0.8874,42.8043],[0.8946,42.7992],[0.909,42.7874],[0.9198,42.784],[0.9306,42.7874],[0.9414,42.7942],[0.9486,42.7959],[0.9594,42.7942],[0.9738,42.784],[0.9846,42.7807],[1.0674,42.7756],[1.089,42.7705],[1.107,42.7604],[1.1178,42.7452],[1.125,42.73],[1.1358,42.7165],[1.1502,42.7064],[1.161,42.7064],[1.197,42.7131],[1.3194,42.7131],[1.341,42.7081],[1.3374,42.6945],[1.3446,42.6912],[1.3518,42.6895],[1.3626,42.6861],[1.377,42.6625],[1.3986,42.6439],[1.4166,42.6101],[1.431,42.5949],[1.7082,42.502],[1.7118,42.4987],[1.7118,42.497],[1.7118,42.4936],[1.7298,42.4885],[1.791,42.4818],[1.8126,42.475],[1.8702,42.4463],[1.8918,42.4429],[1.9134,42.4413],[1.9278,42.4362],[1.9422,42.4193],[1.953,42.3822],[1.9638,42.367],[1.9818,42.3551],[1.9962,42.3484],[2.0106,42.3467],[2.0358,42.3501],[2.0502,42.3518],[2.0646,42.3585],[2.079,42.372],[2.1042,42.3855],[2.1078,42.3906],[2.115,42.4058],[2.1222,42.4109],[2.1366,42.4159],[2.1834,42.4126],[2.2446,42.4261],[2.277,42.4294],[2.3058,42.4176],[2.3166,42.4092],[2.3742,42.3889],[2.4066,42.3838],[2.421,42.3838],[2.4282,42.367],[2.4462,42.3518],[2.4642,42.3399],[2.4822,42.3366],[2.5038,42.3281],[2.5146,42.3264],[2.5254,42.3264],[2.5326,42.3315],[2.5398,42.3467],[2.547,42.3518],[2.5686,42.3535],[2.6118,42.3416],[2.637,42.3383],[2.6622,42.3383],[2.6622,42.3433],[2.6478,42.3535],[2.6406,42.372],[2.6478,42.3822],[2.691,42.4058],[2.709,42.4126],[2.727,42.4142],[2.7666,42.4092],[2.7882,42.4126],[2.8062,42.4193],[2.835,42.4413],[2.8494,42.448],[2.8674,42.4497],[2.8854,42.4497],[2.8998,42.4514],[2.9322,42.47],[2.9646,42.4615],[2.9826,42.47],[2.9934,42.4683],[3.0222,42.4666],[3.0294,42.4649],[3.0366,42.4548],[3.0438,42.4446],[3.0546,42.4379],[3.0654,42.4328],[3.087,42.4277],[3.1122,42.4244],[3.1374,42.4261],[3.1806,42.4311]];
+const TIPOS = {gr:['GR','#e0313a'],pr:['PR','#f4bd1a'],sl:['SL','#3fa652'],otra:['Otras','#4aa8d8'],eq:['Equipadas','#ff5fb0'],mia:['Mis GPX','#b58cff']};
+const ign = (s,c) => `https://www.ign.es/wmts/${s}?service=WMTS&request=GetTile&version=1.0.0&layer=${c}&style=default&format=image/jpeg&tilematrixset=GoogleMapsCompatible&tilematrix={z}&tilerow={y}&tilecol={x}`;
+const PNOA = ign('pnoa-ma','OI.OrthoimageCoverage'), MTN = ign('mapa-raster','MTN');
+const FRANCIA = 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/jpeg&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}';
+const DEM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
+const OVERPASS = ['https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter'];
+const A_IGN = 'PNOA y MTN: CC BY 4.0 <a href="https://www.scne.es">scne.es</a>', A_OSM = 'Rutas: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+const PASOS = [['Clavijas de Carriata',-0.06416,42.66305],['Clavijas de Cotatuero',-0.037734,42.661025]];
+
+/* ---------- avisos ---------- */
+let accion = null;
+function avisa(txt,boton,fn){ $('aviso').hidden = !txt; $('aviso').children[0].textContent = txt||''; $('aviso').children[1].textContent = boton||'Cerrar'; accion = fn||null; }
+$('aviso').children[1].onclick = () => { const f = accion; avisa(''); f && f(); };
+
+/* ---------- estado ---------- */
+let cima = null, lista = 'rutas', pend = null, zona = 'ordesa', modo = 'm3', elegida = null, perfil = null, volando = 0, girando = 0, bloqueo = false, listo = false;
+const rutas = new Map(), activos = new Set(Object.keys(TIPOS)), lugares = new Map();
+const cimas = CIMAS.map(([n,x,y,e,t])=>({n,x,y,e,t})), pueblos = new Map(PUEBLOS.map(([n,x,y,k])=>[n,{n,x,y,k}]));
+const refugios = REFUGIOS.map(([n,x,y,e,t,plazas,ruta,precio,texto,url])=>({n,x,y,e,t,plazas,ruta,precio,texto,url,ref:true}));
+const llano = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const partes = n => llano(n).split(/\s*[\/|]\s*|\s+-\s+/);
+// un pueblo de OpenStreetMap sustituye al provisional del mismo nombre, con su sitio exacto
+function ponPueblo(t,x,y){ const n = t.name, k0 = {city:1,town:3,village:4,hamlet:5}[t.place]; if(!k0) return; const ps = partes([n,t['name:es'],t['name:eu']].filter(Boolean).join('/'));
+  for(const p of pueblos.values()) if(Math.hypot((p.x-x)*.73,p.y-y)<.035&&partes(p.n).some(q=>ps.includes(q))){ p.x = x; p.y = y; return; }
+  pueblos.set(n+x.toFixed(2),{n,x,y,k:k0}); }
+PASOS.forEach(([n,x,y]) => lugares.set(n,{n,x,y,t:'paso',e:0}));
+
+/* ---------- mapa 3D ---------- */
+const fuentes = {
+  sat:{type:'raster',tileSize:256,maxzoom:13,tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'],attribution:'<a href="https://s2maps.eu">Sentinel-2 cloudless</a> EOX'},
+  fra:{type:'raster',tileSize:256,minzoom:10,maxzoom:18,bounds:[-1.8,42.3,3.4,43.6],tiles:[FRANCIA],attribution:'IGN France'},
+  dem:{type:'raster-dem',encoding:'terrarium',tileSize:256,maxzoom:14,tiles:[DEM],attribution:'<a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>'},
+  luz:{type:'raster-dem',encoding:'terrarium',tileSize:256,maxzoom:14,tiles:[DEM]},
+  rutas:{type:'geojson',data:{type:'FeatureCollection',features:[]},attribution:A_OSM},
+  pri:{type:'geojson',data:{type:'FeatureCollection',features:[]},attribution:'Cimas: EMF. Pueblos: <a href="https://www.geonames.org">GeoNames</a>'},
+  sel:{type:'geojson',data:{type:'FeatureCollection',features:[]}},
+  lug:{type:'geojson',data:{type:'FeatureCollection',features:[]}}
+};
+const fotos = [], topos = [], pinta = [];
+fuentes.foto0 = {type:'raster',tileSize:256,maxzoom:19,bounds:[-9.6,35.8,4.4,43.9],tiles:['ign://foto/{z}/{x}/{y}'],attribution:A_IGN};
+fuentes.mtn0 = {type:'raster',tileSize:256,maxzoom:17,bounds:[-9.6,35.8,4.4,43.9],tiles:['ign://mtn/{z}/{x}/{y}']};
+fotos.push({id:'foto0',type:'raster',source:'foto0'}); topos.push({id:'mtn0',type:'raster',source:'mtn0',layout:{visibility:'none'}});
+pinta.push('sat','fra',...fotos.map(l=>l.id),...topos.map(l=>l.id));
+const color = ['match',['get','t'],...Object.entries(TIPOS).flatMap(([k,v])=>[k,v[1]]),'#fff'];
+const redondo = {'line-join':'round','line-cap':'round'};
+
+if(innerWidth>=1200) $('mapas').className = 'md';
+// recorta las teselas del IGN por la frontera: al otro lado se ve la foto francesa
+const ESPANA = [...FRONTERA,[3.6,42.43],[3.6,35],[-10,35],[-10,44.5],[-1.7982,44.5]];
+const merc = (p,z) => { const n = 2**z, q = Math.sin(p[1]*Math.PI/180); return [(p[0]+180)/360*n,(.5-Math.log((1+q)/(1-q))/(4*Math.PI))*n]; };
+const ESP0 = ESPANA.map(p=>merc(p,0));
+const VACIA = new Promise(ok=>{ const c = document.createElement('canvas'); c.width = c.height = 1; c.toBlob(b=>b.arrayBuffer().then(ok)); });
+function recorte(z,x,y){
+  const n = 2**z, P = ESP0.map(p=>[p[0]*n-x,p[1]*n-y]);
+  let cruza = false, dentro = false;
+  for(let i=0,j=P.length-1;i<P.length;j=i++){ const A = P[j], B = P[i];
+    if((A[1]>.5)!==(B[1]>.5)&&.5<(B[0]-A[0])*(.5-A[1])/(B[1]-A[1])+A[0]) dentro = !dentro;
+    if(!cruza){ let t0 = 0,t1 = 1; const dx = B[0]-A[0], dy = B[1]-A[1]; cruza = [[-dx,A[0]],[dx,1-A[0]],[-dy,A[1]],[dy,1-A[1]]].every(([p,k])=>{ if(!p) return k>=0; const t = k/p; if(p<0) t0 = Math.max(t0,t); else t1 = Math.min(t1,t); return t0<=t1; }); } }
+  return {P,cruza,dentro}; }
+maplibregl.addProtocol('ign',async(q,ctl)=>{
+  const m = q.url.match(/^ign:\/\/(\w+)\/(\d+)\/(\d+)\/(\d+)$/), z = +m[2], x = +m[3], y = +m[4], {P,cruza,dentro} = recorte(z,x,y);
+  if(!cruza&&!dentro) return {data:(await VACIA).slice(0)};
+  const r = await fetch((m[1]==='mtn'?MTN:PNOA).replace('{z}',z).replace('{x}',x).replace('{y}',y),{signal:ctl.signal}); if(!r.ok) throw Error('IGN '+r.status);
+  if(!cruza) return {data:await r.arrayBuffer()};
+  const im = await createImageBitmap(await r.blob()), c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.beginPath(); P.forEach(p=>g.lineTo(Math.max(-9e4,Math.min(9e4,p[0]*256)),Math.max(-9e4,Math.min(9e4,p[1]*256)))); g.clip(); g.drawImage(im,0,0,256,256);
+  return {data:await (await new Promise(ok=>c.toBlob(ok))).arrayBuffer()};
+});
+let m3 = null, l2 = null;
+try {
+  m3 = new maplibregl.Map({container:'m3',...ZONAS.ordesa.ini,maxPitch:82,minZoom:7,maxZoom:18,attributionControl:{compact:true},pixelRatio:Math.min(devicePixelRatio||1,chico.matches?1.6:2),
+    style:{version:8,sources:fuentes,terrain:{source:'dem',exaggeration:1},layers:[
+      {id:'base',type:'background',paint:{'background-color':'#7d8b84'}},
+      {id:'sat',type:'raster',source:'sat'},{id:'fra',type:'raster',source:'fra'},...fotos,...topos,
+      {id:'luz',type:'hillshade',source:'luz',paint:{'hillshade-method':'basic','hillshade-illumination-anchor':'map','hillshade-exaggeration':.5}},
+      {id:'r0',type:'line',source:'rutas',layout:redondo,paint:{'line-color':'#0b171c','line-opacity':.45,'line-width':['interpolate',['linear'],['zoom'],10,2.5,15,6]}},
+      {id:'r1',type:'line',source:'rutas',layout:redondo,paint:{'line-color':color,'line-width':['interpolate',['linear'],['zoom'],10,1.3,15,3.4]}},
+      {id:'s0',type:'line',source:'sel',layout:redondo,paint:{'line-color':'#fff','line-width':10}},
+      {id:'s1',type:'line',source:'sel',layout:redondo,paint:{'line-color':color,'line-width':5.5}},
+      {id:'lug',type:'symbol',source:'lug',layout:{'icon-image':['get','t'],'icon-anchor':'bottom','icon-size':.5,'text-field':['get','r'],'text-font':['Barlow','Segoe UI','sans-serif'],'text-size':14,'text-anchor':'bottom','text-offset':[0,-1.5],'text-optional':false,'symbol-sort-key':['get','o'],'text-padding':8},
+        paint:{'text-color':'#fff','text-halo-color':'#0d1d24','text-halo-width':1.8}},
+      {id:'pue',type:'symbol',source:'pri',filter:['all',['==',['get','c'],'pueblo'],['>',['get','k'],1],['<=',['get','k'],['step',['zoom'],1,8.4,2,10.3,3,11.2,4,12.6,5]]],layout:{'icon-image':'pueblo','icon-size':['match',['get','k'],1,.62,2,.46,.36],'text-field':['get','n'],'text-font':['Barlow','Segoe UI','sans-serif'],'text-size':['match',['get','k'],1,18,2,14.5,13],'text-variable-anchor':['bottom','top','left','right'],'text-radial-offset':.75,'symbol-sort-key':['get','k'],'text-padding':4},paint:{'text-color':'#ffe9a8','text-halo-color':'#0d1d24','text-halo-width':2}},
+      {id:'cim',type:'symbol',source:'pri',filter:['==',['get','c'],'cima'],layout:{'icon-image':'cima','icon-anchor':'bottom','icon-size':['interpolate',['linear'],['zoom'],8,.42,12,.62],'icon-allow-overlap':true,'icon-ignore-placement':false,'text-field':['step',['zoom'],['get','n'],9.6,['get','r']],'text-font':['Barlow','Segoe UI','sans-serif'],'text-size':['interpolate',['linear'],['zoom'],8,12.5,12,15.5],'text-anchor':'bottom','text-offset':[0,-1.5],'text-optional':true,'symbol-sort-key':['-',0,['get','e']],'text-padding':3},paint:{'text-color':'#fff','text-halo-color':'#0d1d24','text-halo-width':2}},
+      {id:'ref',type:'symbol',source:'pri',filter:['==',['get','c'],'ref'],layout:{'icon-image':'refugio','icon-anchor':'bottom','icon-size':['interpolate',['linear'],['zoom'],8,.45,12,.7],'icon-allow-overlap':true,'text-field':['step',['zoom'],['get','n'],10.5,['get','r']],'text-font':['Barlow','Segoe UI','sans-serif'],'text-size':14,'text-anchor':'bottom','text-offset':[0,-1.9],'text-optional':true,'text-padding':3},paint:{'text-color':'#ffd76a','text-halo-color':'#0d1d24','text-halo-width':2}},
+      {id:'ciu',type:'symbol',source:'pri',filter:['all',['==',['get','c'],'pueblo'],['==',['get','k'],1]],layout:{'icon-image':'pueblo','icon-size':.62,'icon-allow-overlap':true,'text-field':['get','n'],'text-font':['Barlow','Segoe UI','sans-serif'],'text-size':17,'text-variable-anchor':['bottom','top','left','right'],'text-radial-offset':.8,'text-padding':2},paint:{'text-color':'#ffe9a8','text-halo-color':'#0d1d24','text-halo-width':2.2}}
+    ]}});
+  m3.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
+} catch (e) { avisa('Este navegador no puede mostrar el mapa 3D. Activa la aceleración por hardware o usa el mapa 2D.'); }
+
+/* ---------- mapa 2D (Leaflet: carga las teselas como imágenes normales) ---------- */
+const capas2 = {};
+l2 = L.map('m2',{zoomSnap:0,zoomDelta:1,wheelPxPerZoomLevel:110,preferCanvas:true,zoomControl:false}).setView([42.656,-0.028],13);
+L.control.zoom({position:'bottomright'}).addTo(l2); L.control.scale({imperial:false}).addTo(l2);
+capas2.otm = L.tileLayer('https://tile.opentopomap.org/{z}/{x}/{y}.png',{maxNativeZoom:17,maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, SRTM; estilo © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'}).addTo(l2);
+capas2.mtn = L.tileLayer(MTN,{crossOrigin:'anonymous',maxNativeZoom:17,maxZoom:19,attribution:A_IGN});
+capas2.foto = L.tileLayer(PNOA,{crossOrigin:'anonymous',maxZoom:19,attribution:A_IGN});
+const wmt = L.tileLayer('https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png',{maxNativeZoom:17,maxZoom:19,opacity:.65,attribution:'<a href="https://hiking.waymarkedtrails.org">Waymarked Trails</a>'}).addTo(l2);
+const lienzo = L.canvas({tolerance:8});
+const g2 = L.layerGroup().addTo(l2), s2 = L.layerGroup().addTo(l2);
+
+/* ---------- los dos mapas se mueven juntos ---------- */
+function a2(todo){ if(bloqueo||!m3||modo==='m2') return; if(modo==='m3') return; bloqueo = true; const c = m3.getCenter(), z = m3.getZoom()+1;
+  if(todo||Math.abs(z-l2.getZoom())>.3) l2.setView([c.lat,c.lng],z,{animate:false}); else l2.panTo([c.lat,c.lng],{animate:false}); bloqueo = false; }
+function a3(){ if(bloqueo||!m3||modo!=='md') return; bloqueo = true; const c = l2.getCenter(); m3.jumpTo({center:[c.lng,c.lat],zoom:l2.getZoom()-1}); bloqueo = false; }
+let ult = 0;
+if(m3){ m3.on('move',()=>{ const t = performance.now(); if(t-ult>(volando?400:40)){ ult = t; a2(false); } }); m3.on('moveend',()=>{ if(!volando&&!girando) a2(true); }); }
+l2.on('move',a3); l2.on('dragstart zoomstart',()=>{ if(!bloqueo) para(); });
+function ponModo(m){
+  const antes = modo; modo = m; $('mapas').className = m;
+  document.querySelectorAll('#modos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  if(m!=='m3'&&antes==='m3'){ bloqueo = true; l2.invalidateSize(false); bloqueo = false; if(m3){ bloqueo = true; const c = m3.getCenter(); l2.setView([c.lat,c.lng],m3.getZoom()+1,{animate:false}); bloqueo = false; } }
+  if(antes==='m2'&&m!=='m2'&&m3){ bloqueo = true; const c = l2.getCenter(); m3.resize(); m3.jumpTo({center:[c.lng,c.lat],zoom:l2.getZoom()-1}); bloqueo = false; }
+  requestAnimationFrame(()=>{ m3&&m3.resize(); bloqueo = true; l2.invalidateSize(false); bloqueo = false; });
+}
+document.querySelectorAll('#modos button').forEach(b=>b.onclick=()=>ponModo(b.dataset.m));
+
+/* ---------- el sol: posición real según fecha y hora ---------- */
+function posSol(fecha,lat,lon){
+  const d = fecha/864e5 - .5 + 2440588 - 2451545, M = (357.5291+.98560028*d)*RAD;
+  const Lz = M + (1.9148*Math.sin(M)+.02*Math.sin(2*M)+.0003*Math.sin(3*M)+102.9372+180)*RAD, e = 23.4397*RAD;
+  const dec = Math.asin(Math.sin(e)*Math.sin(Lz)), ra = Math.atan2(Math.sin(Lz)*Math.cos(e),Math.cos(Lz));
+  const H = (280.16+360.9856235*d)*RAD + lon*RAD - ra, f = lat*RAD;
+  return {alt:Math.asin(Math.sin(f)*Math.sin(dec)+Math.cos(f)*Math.cos(dec)*Math.cos(H))/RAD,
+          az:((Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(f)-Math.tan(dec)*Math.cos(f))/RAD+180)%360+360)%360};
+}
+// altura del sol -> cielo, horizonte, bruma, brillo máx, saturación, color de luz, sombra
+const LUZ = [
+  [-12,'#0b1a33','#22385a','#1a2c47',.42,-.45,'#9db8e8',.55],
+  [-4,'#2c3f6d','#d98a7a','#54597c',.62,-.25,'#f0b0a0',.5],
+  [3,'#4f7db0','#ffc486','#d9a98a',.92,.05,'#ffc37d',.5],
+  [14,'#4688c4','#dfeaf0','#c3d6e0',1,.12,'#fff0d2',.52],
+  [40,'#2f7ac0','#d4e8f4','#c4dcea',1,.12,'#ffffff',.42]];
+const hex = h => [1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mezcla = (a,b,t) => 'rgb('+hex(a).map((v,i)=>Math.round(v+(hex(b)[i]-v)*t)).join()+')';
+const ROSA = ['norte','noreste','este','sureste','sur','suroeste','oeste','noroeste'];
+const cz = () => { if(cima) return [cima.y,cima.x]; const c = ZONAS[zona].caja; return [(c[1]+c[3])/2,(c[0]+c[2])/2]; };
+const instante = m => { const [a,b,c] = $('fecha').value.split('-').map(Number); return new Date(a,b-1,c,0,m).getTime(); };
+let solT = 0;
+function sol(){
+  if(!$('fecha').value) return;
+  const m = +$('min').value, [la,lo] = cz(), s = posSol(instante(m),la,lo);
+  $('hora').textContent = String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+  $('solTxt').textContent = s.alt>0 ? innerWidth<500 ? `Sol al ${ROSA[Math.round(s.az/45)%8]}` : `Sol al ${ROSA[Math.round(s.az/45)%8]}, a ${num(s.alt)}°` : s.alt>-6 ? 'Crepúsculo' : 'Noche';
+  $('min').setAttribute('aria-valuetext',$('hora').textContent+', '+$('solTxt').textContent);
+  $('solB').textContent = $('hora').textContent; arco(m,s);
+  clearTimeout(solT); solT = setTimeout(()=>ilumina(s),16);
+}
+function ilumina(s){
+  if(!listo) return;
+  let i = 0; while(i<LUZ.length-2&&s.alt>LUZ[i+1][0]) i++;
+  const A = LUZ[i], B = LUZ[i+1], t = Math.min(1,Math.max(0,(s.alt-A[0])/(B[0]-A[0]))), k = n => A[n]+(B[n]-A[n])*t;
+  m3.setSky({'sky-color':mezcla(A[1],B[1],t),'horizon-color':mezcla(A[2],B[2],t),'fog-color':mezcla(A[3],B[3],t),'sky-horizon-blend':.7,'horizon-fog-blend':.7,'fog-ground-blend':.72,'atmosphere-blend':0});
+  for(const id of pinta){ m3.setPaintProperty(id,'raster-brightness-max',k(4)); m3.setPaintProperty(id,'raster-saturation',id.startsWith('mtn')?0:k(5)); m3.setPaintProperty(id,'raster-contrast',id.startsWith('mtn')?0:.1); }
+  m3.setPaintProperty('luz','hillshade-illumination-direction',Math.round(s.az)%360);
+  m3.setPaintProperty('luz','hillshade-illumination-altitude',Math.max(24,Math.min(80,s.alt)));
+  m3.setPaintProperty('luz','hillshade-exaggeration',k(7));
+  m3.setPaintProperty('luz','hillshade-highlight-color',mezcla(A[6],B[6],t).replace('rgb','rgba').replace(')',',.42)'));
+  m3.setPaintProperty('luz','hillshade-shadow-color','rgba(12,28,54,.6)');
+}
+function arco(m,s){
+  const w = $('arco').clientWidth||300, h = $('arco').clientHeight||56, [la,lo] = cz(), y = a => h*.72-a/72*h*.68; let d = '';
+  for(let i=0;i<=1440;i+=20) d += (i?'L':'M')+(i/1440*w).toFixed(1)+' '+Math.min(h,y(posSol(instante(i),la,lo).alt)).toFixed(1);
+  const x = m/1440*w, Y = Math.min(h-3,y(s.alt));
+  $('arco').innerHTML = `<path d="M0 ${y(0)}H${w}" stroke="#35505b"/><path d="${d}" fill="none" stroke="#a9bdc5" stroke-width="2"/><circle cx="${x}" cy="${Y}" r="9" fill="${s.alt>0?'#f4bd1a':'#6d87b8'}" stroke="#fff" stroke-width="2.5"/>`;
+}
+{ const h = new Date(); $('fecha').value = [h.getFullYear(),h.getMonth()+1,h.getDate()].map(v=>String(v).padStart(2,'0')).join('-'); $('min').value = 12*60; }
+$('min').oninput = $('fecha').onchange = sol; const oSol = new ResizeObserver(sol); oSol.observe($('arco')); sol();
+
+$('solB').onclick = () => { const a = $('sol').classList.toggle('abierto'); $('solB').setAttribute('aria-expanded',a); $('solB').setAttribute('aria-label','Hora del sol'); };
+
+/* ---------- geometría ---------- */
+const dist = (a,b) => { const k = Math.cos((a[1]+b[1])/2*RAD), x = (b[0]-a[0])*k, y = b[1]-a[1]; return Math.hypot(x,y)*111195; };
+const largo = ls => ls.reduce((s,l)=>s+l.slice(1).reduce((t,p,i)=>t+dist(l[i],p),0),0);
+const rumbo = (a,b) => Math.atan2((b[0]-a[0])*Math.cos(a[1]*RAD),b[1]-a[1])/RAD;
+// une los tramos sueltos de una relación OSM en líneas continuas
+function cose(ts){
+  const igual = (a,b) => Math.abs(a[0]-b[0])<1e-6&&Math.abs(a[1]-b[1])<1e-6, out = []; ts = ts.slice();
+  while(ts.length){
+    let c = ts.shift().slice(), sigue = true;
+    while(sigue){ sigue = false;
+      for(let i=0;i<ts.length;i++){ const t = ts[i], a = t[0], b = t[t.length-1], f = c[c.length-1], p = c[0];
+        if(igual(f,a)) c = c.concat(t.slice(1)); else if(igual(f,b)) c = c.concat(t.slice(0,-1).reverse());
+        else if(igual(p,b)) c = t.concat(c.slice(1)); else if(igual(p,a)) c = t.slice().reverse().concat(c.slice(1)); else continue;
+        ts.splice(i,1); sigue = true; break; } }
+    out.push(c);
+  }
+  return out;
+}
+const trozos = g => { const o = []; let c = []; for(const p of g||[]){ if(p) c.push([p.lon,p.lat]); else { if(c.length>1) o.push(c); c = []; } } if(c.length>1) o.push(c); return o; };
+function tipo(t){ const r = (t.ref||t.name||'').trim().toUpperCase(); return /^GR\b|^GR\d/.test(r)?'gr':/^PR\b|^PR\d/.test(r)?'pr':/^SL\b|^SL\d/.test(r)?'sl':/^(i|n)wn$/.test(t.network||'')?'gr':'otra'; }
+function relacion(e){
+  const vale = /^(|main|forward|backward)$/, ms = (e.members||[]).filter(m=>m.type==='way'&&m.geometry);
+  let us = ms.filter(m=>vale.test(m.role||'')); if(!us.length) us = ms;
+  const ls = cose(us.flatMap(m=>trozos(m.geometry))); if(!ls.length) return null;
+  const t = e.tags||{}, parcial = ms.some(m=>m.geometry.some(p=>!p))||(e.members||[]).some(m=>m.type==='way'&&!m.geometry);
+  return {id:'r'+e.id,osm:e.id,ref:t.ref||'',nombre:t['name:es']||t.name||t.ref||'Ruta sin nombre',t:tipo(t),ls,m:largo(ls),parcial};
+}
+
+/* ---------- OpenStreetMap (Overpass) ---------- */
+async function pide(q){
+  let ultimo;
+  for(const u of OVERPASS){
+    const c = new AbortController(), t = setTimeout(()=>c.abort(),60000);
+    try { const r = await fetch(u,{method:'POST',body:new URLSearchParams({data:q}),signal:c.signal}); if(!r.ok) throw Error('HTTP '+r.status); const j = await r.json(); if(j.remark&&!j.elements.length) throw Error(j.remark); return j.elements; }
+    catch(e){ ultimo = e; } finally { clearTimeout(t); }
+  }
+  throw ultimo;
+}
+// datos guardados junto a la web; si no están, se piden a OpenStreetMap
+let fechaDatos = ''; const usadas = new Set();
+async function propios(clave){ if(!/^http/.test(location.protocol)||!/^(ordesa|picos|pueblos|z-[a-z0-9-]+)$/.test(clave)) return null;
+  try { const q = await fetch(`datos/${clave}.json`); if(!q.ok) return null; const j = await q.json(); if(!Array.isArray(j.e)||!j.e.length) return null; fechaDatos = j.fecha; usadas.add(clave); return expande(j.e); } catch(e){ return null; } }
+const vistas = new Set(); let cargando = false;
+async function carga(caja,clave){
+  if(vistas.has(clave)) return; if(cargando){ pend = [caja,clave]; return; } cargando = true; $('aqui').disabled = true;
+  const b = [caja[1],caja[0],caja[3],caja[2]].map(v=>v.toFixed(4)).join();
+  $('cuenta').textContent = 'Cargando rutas de OpenStreetMap…';
+  try {
+    const es = await propios(clave)||await pide(consulta(caja));
+    const eq = new Map();
+    for(const e of es){ const t = e.tags||{};
+      if(e.type==='relation'&&t.route){ const r = relacion(e); if(r&&!(rutas.has(r.id)&&!rutas.get(r.id).parcial)) rutas.set(r.id,r); }
+      else if(e.type==='way'&&e.geometry&&t.highway){ const n = t.name||(t.highway==='via_ferrata'?'Vía ferrata sin nombre':'Paso equipado sin nombre'), k = t.name||'w'+e.id; if(!eq.has(k)) eq.set(k,{n,w:[]}); eq.get(k).w.push(...trozos(e.geometry)); }
+      else if(t.place) ponPueblo(t,e.lon,e.lat);
+      else if(t.natural==='peak'||t.tourism){ const p = e.center||e; if(p.lat&&!(t.tourism&&refugios.some(c=>dist([c.x,c.y],[p.lon,p.lat])<250))&&!(t.natural&&cimas.some(c=>dist([c.x,c.y],[p.lon,p.lat])<220))) lugares.set(e.type+e.id,{n:t.name,x:p.lon,y:p.lat,t:t.natural?'pico':'refugio',e:parseFloat(t.ele)||0}); }
+    }
+    eq.forEach((v,k)=>{ const ls = cose(v.w); if(ls.length) rutas.set('e'+k,{id:'e'+k,ref:'',nombre:v.n,t:'eq',ls,m:largo(ls)}); });
+    vistas.add(clave);
+  } catch(e){ avisa('OpenStreetMap no ha respondido, así que faltan las rutas. Espera un minuto o abre un GPX tuyo.','Reintentar',()=>carga(caja,clave)); }
+  cargando = false; $('aqui').disabled = false; dibuja(); if(pend){ const p = pend; pend = null; carga(...p); }
+}
+// ciudades y pueblos de toda la zona amplia, en una consulta ligera
+let conPueblos = false;
+async function cargaPueblos(){ if(conPueblos) return; conPueblos = true;
+  try { const es = await propios('pueblos')||await pide(consultaPueblos()); es.forEach(e=>e.tags&&ponPueblo(e.tags,e.lon,e.lat)); dibuja(); } catch(e){ conPueblos = false; } }
+
+/* ---------- lista y dibujo ---------- */
+const enZona = r => { const c = cima?cajaDe(cima):ZONAS[zona].caja; return r.t==='mia'||r.libre||r.ls.some(l=>l.some(p=>p[0]>=c[0]&&p[0]<=c[2]&&p[1]>=c[1]&&p[1]<=c[3])); };
+const kms = r => num(r.m/1000,r.m<9950?1:0)+' km';
+const lin = r => ({type:'Feature',properties:{id:r.id,t:r.t},geometry:{type:'MultiLineString',coordinates:r.ls}});
+const punto = (p,x) => ({type:'Feature',properties:{...p,...x},geometry:{type:'Point',coordinates:[p.x,p.y]}});
+function cumbres(){ if(lista==='refugios') return refugios; if(zona==='eh') return cimas; const c = ZONAS[zona].caja, v = new Set(); return [...lugares.values()].filter(p=>p.t==='pico'&&p.x>=c[0]&&p.x<=c[2]&&p.y>=c[1]&&p.y<=c[3]).sort((a,b)=>b.e-a.e).filter(p=>!v.has(p.n)&&v.add(p.n)).slice(0,60).map(p=>({n:p.n,x:p.x,y:p.y,e:p.e,t:'OpenStreetMap'})); }
+let mc = null;
+function fichaRef(p){ $('fichaR').hidden = !p; if(!p) return; $('rNom').textContent = 'Refugio '+p.n.replace(/^Refugio de /,'de '); $('rAlt').textContent = p.e?num(p.e)+' m':'Sin dato'; $('rPla').textContent = p.plazas; $('rPre').textContent = p.precio; $('rRut').textContent = p.ruta; $('rTxt').textContent = p.texto; $('rUrl').href = p.url; $('rUrl').textContent = p.url.includes('wikiloc')?'Ver ruta en Wikiloc':'Ver cómo llegar'; }
+function marcaCima(p){ sinSel(p); if(mc) mc.remove(); mc = null; if(!p||!m3) return; const e = document.createElement('div'), t = document.createElement('span'), a = document.createElement('b'), i = document.createElement('i'); e.className = 'cimaSel'+(p.ref?' esRef':''); a.textContent = p.n; t.append(a,p.e?' '+num(p.e)+' m':''); e.append(t,i); mc = new maplibregl.Marker({element:e,anchor:'bottom',opacityWhenCovered:'1'}).setLngLat([p.x,p.y]).addTo(m3); }
+const sinSel = p => { if(listo) for(const [l,c] of [['cim','cima'],['ref','ref']]) m3.setFilter(l,p?['all',['==',['get','c'],c],['!=',['get','n'],p.n]]:['==',['get','c'],c]); };
+function iraCima(p){ if(elegida) elige(null); para(); cima = p; marcaCima(p); fichaRef(p.ref?p:null); $('q').value = ''; cierraLista(); dibuja(); const v = {center:[p.x,p.y],zoom:13,pitch:72};
+  if(m3&&modo!=='m2'){ porDespejar = true; m3.flyTo({...v,bearing:p.y>43.3?180:0,duration:calma?0:4500,curve:1.3}); } else l2.setView([p.y,p.x],14); carga(cajaDe(p),claveDe(p)); }
+function pintaCumbres(q){
+  const v = cumbres().filter(p=>!q||llano(p.n+' '+p.t).includes(q)).sort((a,b)=>lista==='refugios'?0:b.e-a.e); $('cuenta').textContent = lista==='refugios'?`${v.length} refugios libres o sencillos. Elige uno para verlo.`:`${v.length} cumbres. Elige una para ir y ver sus rutas.`;
+  $('lista').replaceChildren(...v.map(p=>{ const li = document.createElement('li'), b = document.createElement('button'), i = document.createElement('i'), d = document.createElement('span'), n = document.createElement('b'), s = document.createElement('small'), k = document.createElement('span');
+    i.className = p.ref?'casa':'tri'; n.textContent = p.n; s.textContent = p.t==='OpenStreetMap'?'Cumbre':p.t; k.className = 'km'; k.textContent = p.e?num(p.e)+' m':''; d.append(n,s); b.append(i,d,k); b.setAttribute('aria-current',!!cima&&cima.n===p.n); b.onclick = () => iraCima(p); li.append(b); return li; }));
+  if(!v.length){ const p = document.createElement('li'); p.className = 'vacio'; p.textContent = q?'Nada coincide con esa búsqueda.':'Las cumbres de esta zona llegan con las rutas. Espera a que terminen de cargar.'; $('lista').append(p); }
+  const act = $('lista').querySelector('[aria-current=true]'); if(act) act.scrollIntoView({block:'nearest'}); }
+const c2D = L.layerGroup().addTo(l2);
+function cimas2D(){ c2D.clearLayers(); [...cimas,...refugios].forEach(p=>{ const t = document.createElement('span'); t.textContent = p.n+(p.e?', '+num(p.e)+' m':''); L.marker([p.y,p.x],{icon:L.divIcon({className:p.ref?'cima2 casa2':'cima2',iconSize:[22,20],iconAnchor:[11,18]}),title:p.n}).bindTooltip(t,{direction:'top',offset:[0,-16]}).on('click',()=>iraCima(p)).addTo(c2D); }); }
+cimas2D();
+function dibuja(){
+  const q = $('q').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const plano = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const orden = Object.keys(TIPOS), mias = lista==='mias', todas = [...rutas.values()].filter(r=>(activos.has(r.t)||(mias&&r.t==='mia'))&&enZona(r)&&(!q||lista==='cumbres'||lista==='refugios'||(r.t==='mia')!==mias||plano(r.nombre+' '+r.ref).includes(q)))
+    .sort((a,b)=>(a.t==='mia'?-1:0)-(b.t==='mia'?-1:0)||(a.t==='eq'?-1:0)-(b.t==='eq'?-1:0)||orden.indexOf(a.t)-orden.indexOf(b.t)||a.nombre.localeCompare(b.nombre,'es',{numeric:true})), vis = todas.filter(r=>(r.t==='mia')===mias);
+  if(!cargando||mias) $('cuenta').textContent = (vis.length===1?'1 ruta':`${vis.length} rutas`)+(cima&&!mias?` cerca de ${cima.n}`:'');
+  $('carp').hidden = !mias; { const n = [...rutas.values()].filter(r=>r.t==='mia').length; $('nM').textContent = n?' '+n:''; }
+  document.querySelectorAll('#listas button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lista)); $('filtros').hidden = lista!=='rutas'; $('q').placeholder = lista==='cumbres'?'Busca una cumbre':lista==='refugios'?'Busca un refugio':mias?'Busca en tus rutas':'Busca una ruta';
+  { const n = todas.filter(r=>r.t!=='mia').length; $('nR').textContent = n?' '+n:''; }
+  $('lista').replaceChildren(...vis.map(r=>{
+    const li = document.createElement('li'), b = document.createElement('button'), i = document.createElement('i'), d = document.createElement('span'), n = document.createElement('b'), s = document.createElement('small'), k = document.createElement('span');
+    i.className = 'marcaS'; i.style.setProperty('--c',TIPOS[r.t][1]); n.textContent = r.nombre;
+    s.textContent = r.t==='eq'?'Tramo equipado':r.t==='mia'?(r.sub||'Tu ruta'):(r.ref&&r.ref!==r.nombre?r.ref:'Sendero')+(r.parcial?', tramo en la zona':'');
+    k.className = 'km'; k.textContent = kms(r); d.append(n,s); b.append(i,d,k); b.setAttribute('aria-current',elegida===r); b.onclick = () => elige(r); li.append(b); return li; }));
+  if(lista==='cumbres'||lista==='refugios') pintaCumbres(q);
+  if(mias&&!vis.length){ const p = document.createElement('li'); p.className = 'vacio'; p.textContent = q?'Ninguna de tus rutas coincide con esa búsqueda.':'Aquí saldrán los GPX de tu carpeta.'; $('lista').append(p); }
+  if(lista==='rutas'&&!vis.length&&!cargando){ const p = document.createElement('li'); p.className = 'vacio'; p.textContent = q?'Ninguna ruta coincide. Prueba con otro nombre o activa más tipos.':zona==='eh'&&!cima?'Elige un monte en «Cumbres» y se cargarán las rutas que lo rodean.':'Aquí no hay rutas cargadas. Mueve el mapa y pulsa «Buscar aquí», o abre un GPX.'; $('lista').append(p); }
+  g2.clearLayers(); todas.forEach(r=>{ const l = r.ls.map(x=>x.map(p=>[p[1],p[0]])); L.polyline(l,{color:TIPOS[r.t][1],weight:3.5,opacity:.95,renderer:lienzo}).on('click',()=>elige(r)).bindTooltip(document.createTextNode(r.nombre).textContent.replace(/[<>&]/g,''),{sticky:true}).addTo(g2); });
+  if(listo){ m3.getSource('pri').setData({type:'FeatureCollection',features:[...cimas.map(p=>punto(p,{c:'cima',r:p.n+'\n'+num(p.e)+' m'})),...refugios.map(p=>punto({x:p.x,y:p.y,n:p.n,e:p.e},{c:'ref',r:p.n+(p.e?'\n'+num(p.e)+' m':'')})),...[...pueblos.values()].map(p=>punto(p,{c:'pueblo'}))]});
+    m3.getSource('rutas').setData({type:'FeatureCollection',features:todas.map(lin)});
+    m3.getSource('lug').setData({type:'FeatureCollection',features:[...lugares.values()].map(p=>({type:'Feature',properties:{t:p.t,r:p.n+(p.e?'\n'+num(p.e)+' m':''),o:p.t==='paso'?-9000:p.t==='refugio'?-3300-p.e/100:-p.e},geometry:{type:'Point',coordinates:[p.x,p.y]}}))}); }
+}
+for(const k in TIPOS){ if(k==='mia') continue; const b = document.createElement('button'), i = document.createElement('i'); i.className = 'marcaS'; i.style.setProperty('--c',TIPOS[k][1]); b.append(i,TIPOS[k][0]); b.setAttribute('aria-pressed',true);
+  b.onclick = () => { activos.has(k)?activos.delete(k):activos.add(k); b.setAttribute('aria-pressed',activos.has(k)); dibuja(); }; $('filtros').append(b); }
+$('q').oninput = dibuja;
+document.querySelectorAll('#listas button').forEach(b=>b.onclick=()=>{ lista = b.dataset.l; $('q').value = ''; dibuja(); $('lista').scrollTop = 0; });
+
+/* ---------- altitudes y perfil ---------- */
+const teselas = new Map();
+function tesela(z,x,y){ const k = z+'/'+x+'/'+y; if(!teselas.has(k)) teselas.set(k,(async()=>{ const r = await fetch(DEM.replace('{z}',z).replace('{x}',x).replace('{y}',y)); if(!r.ok) throw Error(r.status);
+  const im = await createImageBitmap(await r.blob(),{colorSpaceConversion:'none'}), c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d',{willReadFrequently:true}); g.drawImage(im,0,0); return g.getImageData(0,0,256,256).data; })().catch(e=>{ teselas.delete(k); throw e; })); return teselas.get(k); }
+async function altitudes(ps,z){
+  const n = 2**z*256, at = (X,Y) => tesela(z,X>>8,Y>>8).then(d=>{ const i = ((Y&255)*256+(X&255))*4; return d[i]*256+d[i+1]+d[i+2]/256-32768; });
+  return Promise.all(ps.map(async p=>{ const x = (p[0]+180)/360*n-.5, s = Math.sin(p[1]*RAD), y = (.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n-.5, X = Math.floor(x), Y = Math.floor(y), u = x-X, v = y-Y;
+    const [a,b,c,d] = await Promise.all([at(X,Y),at(X+1,Y),at(X,Y+1),at(X+1,Y+1)]); return (a*(1-u)+b*u)*(1-v)+(c*(1-u)+d*u)*v; }));
+}
+function muestrea(ls,m){ const paso = Math.max(20,m/600), out = []; let D = 0;
+  ls.forEach((l,k)=>{ let falta = 0; out.push({p:l[0],d:D,k}); for(let i=1;i<l.length;i++){ const s = dist(l[i-1],l[i]); let t = paso-falta; while(t<=s&&s>0){ const f = t/s; out.push({p:[l[i-1][0]+(l[i][0]-l[i-1][0])*f,l[i-1][1]+(l[i][1]-l[i-1][1])*f],d:D+t,k}); t += paso; } falta = s-(t-paso); D += s; } out.push({p:l[l.length-1],d:D,k}); });
+  return out; }
+async function calcula(r){
+  const ps = muestrea(r.ls,r.m), hs = await altitudes(ps.map(x=>x.p),r.m>60000?12:13);
+  const e = hs.map((h,i)=>{ let s = 0,n = 0; for(let j=i-2;j<=i+2;j++) if(ps[j]&&ps[j].k===ps[i].k){ s += hs[j]; n++; } return s/n; });
+  let up = 0, dn = 0, ref = e[0]; e.forEach((h,i)=>{ if(i&&ps[i].k!==ps[i-1].k){ ref = h; return; } if(h-ref>8){ up += h-ref; ref = h; } else if(ref-h>8){ dn += ref-h; ref = h; } });
+  ps.forEach((x,i)=>x.h=e[i]); const th = r.m/4000, tv = up/400+dn/600;
+  return {ps,up,dn,min:Math.min(...e),max:Math.max(...e),t:Math.max(th,tv)+Math.min(th,tv)/2};
+}
+function pintaPerfil(i){
+  const s = $('perfil').firstElementChild; if(!perfil){ s.replaceChildren(); $('lectura').textContent = elegida?'Calculando el perfil…':''; return; }
+  const w = s.clientWidth, h = s.clientHeight, L0 = 46, T = 20, B = 20, D = perfil.ps[perfil.ps.length-1].d||1, r = Math.max(120,perfil.max-perfil.min), lo = perfil.min-r*.08, hi = perfil.min+r*1.08;
+  const X = d => L0+d/D*(w-L0-4), Y = a => T+(hi-a)/(hi-lo)*(h-T-B); let d = '', out = '';
+  perfil.ps.forEach((p,j)=>{ d += (j?'L':'M')+X(p.d).toFixed(1)+' '+Y(p.h).toFixed(1); });
+  const pa = [50,100,200,250,500,1000].find(v=>r/v<=4)||1000; for(let a=Math.ceil(lo/pa)*pa;a<hi;a+=pa) out += `<path d="M${L0} ${Y(a)}H${w}" stroke="#35505b"/><text x="${L0-7}" y="${Y(a)+4}" text-anchor="end">${num(a)}</text>`;
+  const pk = [.1,.2,.5,1,2,5,10,20,50,100].find(v=>D/1000/v<=(w<450?4:8))||200; for(let k=pk;k*1000<D*.97;k+=pk) out += `<text x="${X(k*1000)}" y="${h-3}" text-anchor="middle">${num(k,pk<1?1:0)} km</text>`;
+  const c = TIPOS[elegida.t][1]; out += `<path d="${d}L${X(D)} ${h-B}L${L0} ${h-B}Z" fill="${c}" opacity=".28"/><path d="${d}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  if(i!=null){ const p = perfil.ps[i]; out += `<path d="M${X(p.d)} ${T-4}V${h-B}" stroke="#fff"/><circle cx="${X(p.d)}" cy="${Y(p.h)}" r="6" fill="#f4bd1a" stroke="#fff" stroke-width="2.5"/>`; }
+  s.innerHTML = `<g fill="#a9bdc5" font-size="13">${out}</g>`;
+  if(i!=null){ const p = perfil.ps[i], a = perfil.ps[Math.max(0,i-3)], b = perfil.ps[Math.min(perfil.ps.length-1,i+3)], pe = a.k===b.k&&b.d>a.d?(b.h-a.h)/(b.d-a.d)*100:0; $('lectura').textContent = `Km ${num(p.d/1000,1)}, ${num(p.h)} m, pendiente ${num(pe)} %`; }
+  else $('lectura').textContent = `De ${num(perfil.min)} a ${num(perfil.max)} m`;
+}
+let cur = null, c3 = null, c2 = null;
+function cursor(i){ cur = i; pintaPerfil(i); const p = i!=null&&perfil?perfil.ps[i].p:null;
+  if(!p){ c3&&c3.remove(); c2&&c2.remove(); c3 = c2 = null; return; }
+  if(m3){ if(!c3){ const e = document.createElement('div'); e.className = 'cursor3'; c3 = new maplibregl.Marker({element:e}).setLngLat(p).addTo(m3); } else c3.setLngLat(p); }
+  if(!c2) c2 = L.circleMarker([p[1],p[0]],{radius:8,color:'#fff',weight:3,fillColor:'#f4bd1a',fillOpacity:1}).addTo(l2); else c2.setLatLng([p[1],p[0]]); }
+const busca = d => { let a = 0,b = perfil.ps.length-1; while(a<b){ const m = a+b>>1; perfil.ps[m].d<d?a=m+1:b=m; } return a; };
+const raton = e => { if(!perfil||volando) return; const r = $('perfil').getBoundingClientRect(), D = perfil.ps[perfil.ps.length-1].d; cursor(busca(Math.min(1,Math.max(0,(e.clientX-r.left-46)/(r.width-50)))*D)); };
+$('perfil').onpointermove = raton; $('perfil').onpointerdown = raton; $('perfil').onpointerleave = () => { if(!volando) cursor(null); };
+$('perfil').onkeydown = e => { const d = {ArrowRight:5,ArrowLeft:-5}[e.key]; if(!d||!perfil||volando) return; e.preventDefault(); cursor(Math.min(perfil.ps.length-1,Math.max(0,(cur??0)+d))); };
+const oPer = new ResizeObserver(()=>{ if(elegida) pintaPerfil(cur); }); oPer.observe($('perfil'));
+
+/* ---------- elegir ruta ---------- */
+const encuadra = r => { const c = [180,90,-180,-90]; r.ls.flat().forEach(p=>{ c[0]=Math.min(c[0],p[0]);c[1]=Math.min(c[1],p[1]);c[2]=Math.max(c[2],p[0]);c[3]=Math.max(c[3],p[1]); });
+  if(modo==='m2'||!m3) l2.fitBounds([[c[1],c[0]],[c[3],c[2]]],{padding:[50,50],maxZoom:16}); else m3.fitBounds([[c[0],c[1]],[c[2],c[3]]],{padding:{top:90,left:50,right:60,bottom:130},maxZoom:15,pitch:58,bearing:m3.getBearing(),duration:calma?0:2200}); };
+async function elige(r,mueve=true){
+  para(); cursor(null); elegida = r; perfil = null; $('ficha').hidden = !r; if(r) $('fichaR').hidden = true; else fichaRef(cima&&cima.ref?cima:null); cierraLista();
+  s2.clearLayers(); listo&&m3.getSource('sel').setData({type:'FeatureCollection',features:r?[lin(r)]:[]}); dibuja(); if(!r) return;
+  const pl = r.ls.map(x=>x.map(p=>[p[1],p[0]])); L.polyline(pl,{color:'#fff',weight:10,interactive:false}).addTo(s2); L.polyline(pl,{color:TIPOS[r.t][1],weight:5.5,interactive:false}).addTo(s2);
+  $('fNom').textContent = r.nombre; $('fKm').textContent = kms(r); $('fUp').textContent = $('fDn').textContent = $('fT').textContent = '…';
+  $('completa').hidden = !r.parcial; botonBaja(); $('vuela').disabled = true;
+  $('fNota').textContent = (r.ls.length>1?`Trazado con ${r.ls.length} tramos sin unir. `:'')+'Altitudes y tiempo estimados, sin paradas.';
+  const o = r.ls[0][0]; $('osmand').href = `https://osmand.net/map/#14/${o[1].toFixed(5)}/${o[0].toFixed(5)}`;
+  if(mueve) setTimeout(()=>encuadra(r),60); pintaPerfil();
+  try { const p = await calcula(r); if(elegida!==r) return; perfil = p; $('fUp').textContent = num(p.up)+' m'; $('fDn').textContent = num(p.dn)+' m'; const mi = Math.round(p.t*12)*5; $('fT').textContent = `${mi/60|0} h ${String(mi%60).padStart(2,'0')}`; $('vuela').disabled = !m3; pintaPerfil(); }
+  catch(e){ if(elegida===r){ $('fUp').textContent = $('fDn').textContent = $('fT').textContent = '–'; $('lectura').textContent = 'No llega el relieve. Vuelve a elegir la ruta para reintentar.'; } }
+}
+$('cierra').onclick = () => elige(null);
+$('completa').onclick = async () => { const r = elegida; $('completa').disabled = true; $('completa').textContent = 'Cargando…';
+  try { const e = (await pide(`[out:json][timeout:50];rel(${+r.osm});out geom;`))[0], n = e&&relacion(e); if(n){ n.parcial = false; rutas.set(n.id,n); if(elegida===r) elige(n); } }
+  catch(e){ avisa('No se ha podido cargar la ruta completa. Prueba dentro de un minuto.'); }
+  $('completa').disabled = false; $('completa').textContent = 'Ruta completa'; };
+
+/* ---------- vuelo y giro ---------- */
+let sale = 0;
+function para(){ if(volando){ cancelAnimationFrame(volando); clearTimeout(sale); volando = 0; m3.stop(); m3.setCenterClampedToGround(true); $('vuela').textContent = 'Recorrer en 3D'; a2(true); } if(girando){ cancelAnimationFrame(girando); girando = 0; $('orbita').checked = false; } }
+$('vuela').onclick = () => {
+  if(volando){ para(); return; } if(!perfil||!m3) return; if(modo==='m2') ponModo('m3'); para(); m3.stop();
+  const P = perfil.ps, D = P[P.length-1].d, T = Math.min(100,Math.max(22,D/1000*4))*1000, mira = Math.max(250,D*.03);
+  let t = cur!=null&&cur<P.length-5?P[cur].d/D:0, antes = 0, altura = null; $('vuela').textContent = 'Parar';
+  const en = d => { d = Math.min(D,d); const i = Math.max(1,busca(d)), a = P[i-1], c = P[i], f = c.d>a.d?(d-a.d)/(c.d-a.d):0; return {p:[a.p[0]+(c.p[0]-a.p[0])*f,a.p[1]+(c.p[1]-a.p[1])*f],h:a.h+(c.h-a.h)*f}; };
+  let b = rumbo(en(t*D).p,en(t*D+mira).p);
+  // cámara 1,9 km por detrás del punto, siempre por encima del terreno
+  const pose = (o,dt) => { const R = 1900, ex = +$('exag').value, la = o.p[1]-Math.cos(b*RAD)*R/111195, lo = o.p[0]-Math.sin(b*RAD)*R/111195/Math.cos(o.p[1]*RAD);
+    let suelo = 0; for(const f of [1,.7,.4]){ const g = m3.queryTerrainElevation([o.p[0]+(lo-o.p[0])*f,o.p[1]+(la-o.p[1])*f]); if(g!=null) suelo = Math.max(suelo,(g+160-o.h*ex*(1-f))/f); }
+    const quiere = Math.max(o.h*ex+480,suelo); altura = altura==null?quiere:altura+(quiere-altura)*(1-Math.exp(-dt/(quiere>altura?500:1500)));
+    return m3.calculateCameraOptionsFromTo(new maplibregl.LngLat(lo,la),altura,new maplibregl.LngLat(...o.p),o.h*ex); };
+  const paso = ahora => { const dt = antes?Math.min(60,ahora-antes):16; antes = ahora; t = Math.min(1,t+dt/T); const d = t*D, o = en(d), q = en(d+mira);
+    if(dist(o.p,q.p)>20){ const dif = ((rumbo(o.p,q.p)-b+540)%360+360)%360-180; b += dif*(1-Math.exp(-dt/1600)); }
+    volando = requestAnimationFrame(paso); m3.jumpTo(pose(o,dt)); cursor(busca(d)); if(t>=1) para(); };
+  volando = -1; const {center,zoom,bearing,pitch} = pose(en(t*D),16), ms = calma?0:1800;
+  m3.easeTo({center,zoom,bearing,pitch,duration:ms}); sale = setTimeout(()=>{ m3.setCenterClampedToGround(false); volando = requestAnimationFrame(paso); },ms+50);
+};
+$('orbita').onchange = e => { const si = e.target.checked; para(); e.target.checked = si; if(!si||!m3) return; let a = 0; const g = t => { const dt = a?Math.min(60,t-a):16; a = t; girando = requestAnimationFrame(g); m3.jumpTo({bearing:m3.getBearing()+dt*.004}); }; girando = requestAnimationFrame(g); };
+for(const ev of ['pointerdown','wheel']) $('m3').addEventListener(ev,()=>para(),{passive:true});
+
+/* ---------- GPX y carpeta MisGPX ---------- */
+function leeGPX(txt){
+  const x = new DOMParser().parseFromString(txt,'application/xml'), lee = (n,et) => [...n.getElementsByTagNameNS('*',et)].map(p=>[parseFloat(p.getAttribute('lon')),parseFloat(p.getAttribute('lat'))]).filter(p=>isFinite(p[0])&&isFinite(p[1])&&Math.abs(p[1])<85);
+  let ls = [...x.getElementsByTagNameNS('*','trkseg')].map(t=>lee(t,'trkpt')).filter(l=>l.length>1); if(!ls.length) ls = [...x.getElementsByTagNameNS('*','rte')].map(t=>lee(t,'rtept')).filter(l=>l.length>1);
+  return ls; }
+$('gpx').onchange = async e => {
+  let ultima = null; const malos = [];
+  for(const f of [...e.target.files]){ const ls = leeGPX(await f.text()); if(!ls.length){ malos.push(f.name); continue; }
+    ultima = {id:'g'+f.name,ref:'',nombre:f.name.replace(/\.gpx$/i,''),t:'mia',ls,m:largo(ls),sub:'Guardada en la app',propia:true}; rutas.set(ultima.id,ultima); guardados[f.name] = ls; }
+  if(ultima){ mete('gpxs',guardados).catch(()=>avisa('No se han podido guardar. Seguirán aquí hasta que cierres la app.')); navigator.storage?.persist?.().catch(()=>{}); }
+  e.target.value = ''; if(malos.length) avisa(`${malos.join(', ')} no tiene ningún trazado que se pueda dibujar.`); if(ultima){ lista = 'mias'; elige(ultima); } };
+
+let guardados = {};
+// memoria de la app: la carpeta elegida y una copia de sus rutas
+const bd = new Promise((ok,no)=>{ const q = indexedDB.open('my3d_iaa',1); q.onupgradeneeded = () => q.result.createObjectStore('k'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); bd.catch(()=>{});
+const saca = async k => { const d = await bd; return new Promise((ok,no)=>{ const q = d.transaction('k').objectStore('k').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); };
+const mete = async (k,v) => { const d = await bd; return new Promise((ok,no)=>{ const t = d.transaction('k','readwrite'); t.objectStore('k').put(v,k); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); }); };
+const puede = !!window.showDirectoryPicker, RW = {mode:'readwrite'};
+saca('gpxs').then(g=>{ if(!g) return; guardados = {...g,...guardados}; for(const n in g){ const id = 'g'+n; if(!rutas.has(id)) rutas.set(id,{id,ref:'',nombre:n.replace(/\.gpx$/i,''),t:'mia',ls:g[n],m:largo(g[n]),sub:'Guardada en la app',propia:true}); } dibuja(); }).catch(()=>{});
+if(!puede) $('gpx').removeAttribute('accept'); // el iPhone no reconoce .gpx y lo dejaría en gris
+let carpeta = null, permiso = false, copia = {}, leyendo = false;
+function pintaCarpeta(){
+  const T = $('carpT'), B = $('carpB'); B.hidden = false;
+  if(!puede){ T.textContent = 'Añade tus GPX y se quedarán guardados en este dispositivo.'; B.textContent = 'Añadir GPX'; }
+  else if(!carpeta){ T.textContent = 'Elige la carpeta de tu ordenador donde guardas los GPX. La app la recordará.'; B.textContent = 'Conectar carpeta'; }
+  else if(!permiso){ T.textContent = `Estas son tus rutas de la última vez. Da permiso para leer lo nuevo y guardar en ${carpeta.name}.`; B.textContent = 'Permitir acceso'; }
+  else { T.textContent = leyendo?`Leyendo ${carpeta.name}…`:`Conectada a ${carpeta.name}. Lo que guardes ahí aparece aquí.`; B.hidden = true; }
+  if(elegida) botonBaja();
+}
+const comparte = () => { try { return tactil&&!carpeta&&navigator.canShare?.({files:[new File(['x'],'x.gpx',{type:'application/gpx+xml'})]}); } catch(e){ return false; } };
+function botonBaja(){ $('baja').hidden = !!elegida&&!!elegida.arch; $('baja').textContent = carpeta?`Guardar en ${carpeta.name}`:comparte()?'Compartir GPX':'Descargar GPX'; $('quita').hidden = !(elegida&&elegida.propia); $('guarda').hidden = !(web&&window.caches); $('guarda').disabled = false; $('guarda').textContent = 'Guardar sin cobertura'; }
+$('quita').onclick = () => { const r = elegida; delete guardados[r.id.slice(1)]; mete('gpxs',guardados).catch(()=>{}); rutas.delete(r.id); elige(null); };
+function poneCopia(){ for(const k of [...rutas.keys()]) if(rutas.get(k).arch&&!copia[rutas.get(k).arch]?.ls) rutas.delete(k);
+  for(const a in copia){ const c = copia[a]; if(!c.ls) continue; const v = rutas.get('f'+a); if(v&&v.mod===c.mod) continue; const i = a.lastIndexOf('/'); rutas.set('f'+a,{id:'f'+a,arch:a,mod:c.mod,ref:'',nombre:a.slice(i+1).replace(/\.gpx$/i,''),t:'mia',ls:c.ls,m:largo(c.ls),sub:i>0?a.slice(0,i):'De tu carpeta'}); } dibuja(); }
+async function leeCarpeta(){
+  if(!carpeta||!permiso||leyendo) return; leyendo = true; pintaCarpeta(); const nueva = {}, malos = []; let cambia = false, vistos = 0;
+  const anda = async (d,pre,n) => { for await(const h of d.values()){ if(++vistos>4000){ if(vistos===4001) avisa('Esa carpeta tiene demasiados archivos. Conecta una solo con tus GPX.'); return; } if(h.kind==='directory'){ if(n<4) await anda(h,pre+h.name+'/',n+1); continue; } if(!/\.gpx$/i.test(h.name)) continue;
+    const a = pre+h.name; try { const f = await h.getFile(), c = copia[a]; if(c&&c.mod===f.lastModified&&c.tam===f.size){ nueva[a] = c; continue; } cambia = true; const ls = leeGPX(await f.text()); if(ls.length) nueva[a] = {mod:f.lastModified,tam:f.size,ls}; else { nueva[a] = {mod:f.lastModified,tam:f.size}; malos.push(h.name); } } catch(e){ malos.push(h.name); } } };
+  try { await anda(carpeta,'',0); if(cambia||Object.keys(copia).length!==Object.keys(nueva).length){ copia = nueva; poneCopia(); mete('copia',copia).catch(()=>{}); }
+    if(malos.length&&malos.join()!==leeCarpeta.malos){ leeCarpeta.malos = malos.join(); avisa(`No he podido dibujar ${malos.length} archivo${malos.length>1?'s':''} de ${carpeta.name}: ${malos.slice(0,3).join(', ')}${malos.length>3?'…':''}`); } }
+  catch(e){ permiso = false; avisa(`No encuentro la carpeta ${carpeta.name}. Si la has movido, vuelve a conectarla.`,'Conectar',conecta); }
+  leyendo = false; pintaCarpeta(); }
+async function conecta(){
+  let h; try { h = await showDirectoryPicker({id:'gpx',startIn:'documents',mode:'readwrite'}); } catch(e){ if(e.name!=='AbortError') avisa('El navegador no ha dejado abrir esa carpeta. Elige una carpeta concreta, no Documentos ni Descargas enteras.'); return; }
+  carpeta = h; permiso = true; copia = {}; mete('carpeta',h).catch(()=>avisa('Conectada, pero este navegador no la recordará al cerrar.')); poneCopia(); leeCarpeta(); }
+async function permite(){ if(!carpeta) return false; if(!permiso){ try { permiso = await carpeta.requestPermission(RW)==='granted'; } catch(e){} pintaCarpeta(); if(permiso) leeCarpeta(); } return permiso; }
+$('carpB').onclick = () => !puede?$('gpx').click():carpeta?permite():conecta();
+(async()=>{ try { copia = await saca('copia')||{}; poneCopia(); carpeta = puede&&await saca('carpeta')||null; if(carpeta){ permiso = await carpeta.queryPermission(RW)==='granted'; if(permiso) leeCarpeta();
+    // el navegador solo deja pedir el permiso tras un clic: se aprovecha el primero
+    else addEventListener('click',e=>{ if(!$('carp').contains(e.target)&&!$('baja').contains(e.target)) permite(); },{once:true}); } } catch(e){} pintaCarpeta(); })();
+addEventListener('focus',()=>leeCarpeta());
+
+const esc = t => t.replace(/[<>&"]/g,c=>'&#'+c.charCodeAt()+';');
+function textoGPX(r){ const segs = perfil?r.ls.map((l,k)=>perfil.ps.filter(p=>p.k===k)):null;
+  const cu = r.ls.map((l,k)=>{ const hs = segs&&segs[k]; let d = hs?hs[0].d:0, j = 0; return '<trkseg>'+l.map((p,i)=>{ if(i) d += dist(l[i-1],p); if(hs) while(j<hs.length-1&&hs[j].d<d) j++; return `<trkpt lat="${p[1].toFixed(6)}" lon="${p[0].toFixed(6)}">${hs?`<ele>${hs[j].h.toFixed(1)}</ele>`:''}</trkpt>`; }).join('')+'</trkseg>'; }).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="${NOMBRE}" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${esc(r.nombre)}</name>${cu}</trk></gpx>`; }
+$('baja').onclick = async () => { const r = elegida, base = r.nombre.replace(/[\\/:*?"<>|\x00-\x1f]+/g,' ').replace(/\s+/g,' ').trim().slice(0,80).replace(/[. ]+$/,'')||'Ruta';
+  if(carpeta){ if(!await permite()){ avisa(`Sin permiso no puedo guardar en ${carpeta.name}.`,'Permitir',permite); return; }
+    try { const txt = textoGPX(r); let n = base+'.gpx';
+      for(let i=2;;i++){ let h; try { h = await carpeta.getFileHandle(n); } catch(e){ if(e.name!=='NotFoundError') throw e; break; } if(await (await h.getFile()).text()===txt){ avisa(`Ya la tenías guardada como «${n}».`); return; } n = `${base} (${i}).gpx`; }
+      const w = await (await carpeta.getFileHandle(n,{create:true})).createWritable(); await w.write(txt); await w.close(); avisa(`Guardada en ${carpeta.name} como «${n}».`); leeCarpeta(); }
+    catch(e){ avisa(`No se ha podido guardar en ${carpeta.name}. Comprueba que la carpeta sigue ahí.`,'Conectar',conecta); } return; }
+  if(comparte()){ try { await navigator.share({files:[new File([textoGPX(r)],base+'.gpx',{type:'application/gpx+xml'})],title:r.nombre}); return; } catch(e){ if(e.name==='AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([textoGPX(r)],{type:'application/gpx+xml'})); a.download = base+'.gpx'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  if(puede) avisa('Descargada en Descargas. Conecta una carpeta y las próximas se guardarán ahí.','Conectar',conecta); };
+
+/* ---------- mi posición ---------- */
+let vigia = null, y3 = null, y2 = null, yC = null;
+function sinPos(){ if(vigia!=null) navigator.geolocation.clearWatch(vigia); vigia = null; $('yo').setAttribute('aria-pressed',false); y3&&y3.remove(); y2&&y2.remove(); yC&&yC.remove(); y3 = y2 = yC = null; }
+$('yo').onclick = () => {
+  if(vigia!=null){ sinPos(); return; } if(!navigator.geolocation){ avisa('Este navegador no puede darte tu posición.'); return; }
+  $('yo').setAttribute('aria-pressed',true); let primera = true;
+  vigia = navigator.geolocation.watchPosition(p=>{ const {longitude:x,latitude:y,accuracy:a} = p.coords;
+    if(m3){ if(!y3){ const e = document.createElement('div'); e.className = 'yo3'; y3 = new maplibregl.Marker({element:e}).setLngLat([x,y]).addTo(m3); } else y3.setLngLat([x,y]); }
+    if(!y2){ yC = L.circle([y,x],{radius:a,weight:1,color:'#1f7ae0',fillOpacity:.12,interactive:false}).addTo(l2); y2 = L.circleMarker([y,x],{radius:8,color:'#fff',weight:3,fillColor:'#1f7ae0',fillOpacity:1}).addTo(l2); } else { y2.setLatLng([y,x]); yC.setLatLng([y,x]).setRadius(a); }
+    if(primera){ primera = false; para(); if(modo==='m2'||!m3) l2.setView([y,x],15); else m3.flyTo({center:[x,y],zoom:14,pitch:60,duration:calma?0:2500}); avisa(`Precisión de unos ${num(a)} m.`); } },
+  e=>{ if(e.code===3) return; sinPos(); avisa(e.code===1?'No tengo permiso para ver tu posición. Actívalo en los ajustes del navegador.':'No encuentro tu posición. Prueba al aire libre.'); },{enableHighAccuracy:true,maximumAge:5000,timeout:30000}); };
+
+/* ---------- guardar una ruta para usarla sin cobertura ---------- */
+$('guarda').onclick = async () => {
+  const r = elegida, B = $('guarda'), us = new Set(), lado = {}, pon = (pl,z,x,y) => us.add(pl.replace('{z}',z).replace('{x}',x).replace('{y}',y)); if(!r) return;
+  if(r.m>60000){ avisa('Es demasiado larga para guardarla entera. Elige una de menos de 60 km.'); return; }
+  const ps = muestrea(r.ls,r.m).map(p=>p.p);
+  // teselas de alrededor del trazado: relieve, mapa topográfico y foto
+  for(const [pl,z0,z1] of [[DEM,8,13],[MTN,10,16],[PNOA,10,15]]) for(let z=z0;z<=z1;z++) for(const p of ps){ const q = merc(p,z), X = Math.floor(q[0]), Y = Math.floor(q[1]), f = z===z1?0:1; for(let i=-f;i<=f;i++) for(let j=-f;j<=f;j++){ const x = X+i, y = Y+j; if(pl===DEM){ pon(pl,z,x,y); continue; } const k = z+'/'+x+'/'+y, c = lado[k]??=recorte(z,x,y); if(c.cruza||c.dentro) pon(pl,z,x,y); if(pl===PNOA&&(c.cruza||!c.dentro)) pon(FRANCIA,z,x,y); } }
+  B.disabled = true; navigator.storage?.persist?.().catch(()=>{}); let bien = 0, mal = 0; const cola = [...us], total = cola.length;
+  try { const c = await caches.open('mendix-guardado');
+    for(const u of ['./',...[...usadas].map(k=>`datos/${k}.json`)]) await c.add(u).catch(()=>{});
+    await Promise.all([...Array(4)].map(async()=>{ while(cola.length){ const u = cola.pop(); try { if(!await c.match(u)){ const q = await fetch(u); if(!q.ok) throw 0; await c.put(u,q); } bien++; } catch(e){ mal++; } if(elegida===r) B.textContent = `Guardando ${Math.round((bien+mal)/total*100)} %`; } }));
+    if(!r.propia&&!r.arch){ guardados[r.nombre+'.gpx'] = r.ls; await mete('gpxs',guardados); const id = 'g'+r.nombre+'.gpx'; rutas.set(id,{id,ref:'',nombre:r.nombre,t:'mia',ls:r.ls,m:r.m,sub:'Guardada en la app',propia:true}); dibuja(); }
+    if(elegida===r) B.textContent = mal>total*.1?'Reintentar':'Guardada';
+    avisa(mal>total*.1?`Faltan ${mal} de ${total} trozos de mapa. Vuelve a pulsar para completarla.`:'Guardada en «Mis GPX». Sin cobertura, usa el mapa topográfico o la foto. Compruébalo en modo avión antes de salir.');
+  } catch(e){ B.textContent = 'Guardar sin cobertura'; avisa('No hay espacio para guardarla en este dispositivo.'); }
+  B.disabled = false; };
+function sinRed(){ const i = document.querySelector('input[name=c2][value=mtn]'); if(!i.checked&&document.querySelector('input[name=c2]:checked').value==='otm'){ i.checked = true; i.onchange(); } wmt.remove(); $('wmt').checked = false; avisa('Sin conexión. Ves los mapas y rutas que ya tenías guardados.'); }
+addEventListener('offline',sinRed);
+if(web&&'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+let instala = null; addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); instala = e; $('dIns').hidden = false; });
+$('dIns').onclick = async () => { if(!instala) return; instala.prompt(); await instala.userChoice; instala = null; $('dIns').hidden = true; };
+$('dIos').hidden = !(web&&/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone);
+
+/* ---------- aviso e información ---------- */
+function abreInfo(){ $('dF').textContent = fechaDatos?`Datos del ${fechaDatos.split('-').reverse().join('/')}.`:''; $('dlg').showModal(); }
+$('info').onclick = abreInfo; $('dOk').onclick = () => $('dlg').close(); $('dlg').onclose = () => { try { localStorage.setItem('mendix_aviso','1'); } catch(e){} };
+{ let ya = null; try { ya = localStorage.getItem('mendix_aviso'); } catch(e){} if(!ya) abreInfo(); }
+$('rCie').onclick = () => fichaRef(null);
+
+/* ---------- controles ---------- */
+for(const k in ZONAS){ const b = document.createElement('button'); b.textContent = ZONAS[k].nombre; b.dataset.z = k; b.onclick = () => irZona(k); $('zonas').append(b); }
+// si una ladera tapa la vista al llegar, levanta la cámara lo justo
+let porDespejar = false, apoyo = '';
+function despeja(){
+  if(!listo||volando||girando||modo==='m2'||m3.isMoving()) return; const c = m3.getCenter(), b = m3.getBearing()*RAD, D = 1.5*m3.getContainer().clientHeight*78271.5*Math.cos(c.lat*RAD)/2**m3.getZoom(), h0 = m3.queryTerrainElevation(c)||0; let p = m3.getPitch(); const p0 = p;
+  const tapa = p => { for(let f=.35;f<=1.1;f+=.05){ const l = D*f*Math.sin(p*RAD), g = m3.queryTerrainElevation([c.lng-Math.sin(b)*l/111195/Math.cos(c.lat*RAD),c.lat-Math.cos(b)*l/111195]); if(g!=null&&g+350>h0+D*f*Math.cos(p*RAD)) return true; } return false; };
+  if(porDespejar&&!elegida) while(p>52&&tapa(p)) p -= 2; porDespejar = false;
+  // el relieve puede llegar después que la cámara: se vuelve a apoyar en el terreno
+  const clave = [c.lng.toFixed(4),c.lat.toFixed(4),Math.round(h0/50)].join(); if(p<p0||(clave!==apoyo&&Math.abs(m3.getCenterElevation()-h0)>25)) apoyo = clave, m3.easeTo({center:c,pitch:p,duration:calma?0:1200}); }
+function irZona(k){ zona = k; cima = null; marcaCima(null); fichaRef(null); pend = null; lista = k==='eh'?'cumbres':'rutas'; $('q').value = ''; para(); if(elegida) elige(null); document.querySelectorAll('#zonas button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z===k)); const v = ZONAS[k].vista; sol(); cierraLista();
+  if(m3&&modo!=='m2'){ if(listo) m3.flyTo({...v,duration:calma?0:5500,curve:1.3}); } else l2.setView([v.center[1],v.center[0]],v.zoom+1); porDespejar = true; dibuja(); if(ZONAS[k].amplia) cargaPueblos(); else carga(ZONAS[k].caja,k); }
+$('aqui').onclick = () => { const c = modo!=='m3'||!m3?l2.getCenter():m3.getCenter(), z = modo!=='m3'||!m3?l2.getZoom()-1:m3.getZoom(); if(z<10){ avisa('La vista es demasiado amplia. Acércate más y vuelve a buscar.'); return; }
+  const r = Math.min(.12,.12*2**(12-z)), caja = [c.lng-r*1.35,c.lat-r,c.lng+r*1.35,c.lat+r], antes = new Set(rutas.keys()); carga(caja,caja.map(v=>v.toFixed(2)).join()).then(()=>{ rutas.forEach((x,k)=>{ if(!antes.has(k)) x.libre = true; }); dibuja(); }); };
+document.querySelectorAll('input[name=c3]').forEach(i=>i.onchange=()=>{ if(!listo) return; const t = i.value==='mtn'; topos.forEach(l=>m3.setLayoutProperty(l.id,'visibility',t?'visible':'none')); });
+document.querySelectorAll('input[name=c2]').forEach(i=>i.onchange=()=>{ for(const k in capas2) k===i.value?capas2[k].addTo(l2):capas2[k].remove(); wmt.bringToFront(); });
+$('wmt').onchange = e => e.target.checked?wmt.addTo(l2):wmt.remove();
+$('nombres').onchange = e => { if(listo) for(const l of ['lug','cim','ref']) m3.setLayoutProperty(l,'visibility',e.target.checked?'visible':'none'); };
+$('verMia').onchange = e => { e.target.checked?activos.add('mia'):activos.delete('mia'); dibuja(); };
+$('verPue').onchange = e => listo&&['pue','ciu'].forEach(l=>m3.setLayoutProperty(l,'visibility',e.target.checked?'visible':'none'));
+$('exag').oninput = e => { $('exagv').textContent = num(+e.target.value,1)+'×'; listo&&m3.setTerrain({source:'dem',exaggeration:+e.target.value}); };
+$('full').onclick = () => document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
+document.onfullscreenchange = () => $('full').textContent = document.fullscreenElement?'Salir':'Pantalla completa';
+function cierraLista(){ document.body.classList.remove('lista-abierta'); $('velo').hidden = true; }
+$('abre').onclick = () => { document.body.classList.add('lista-abierta'); $('velo').hidden = false; }; $('velo').onclick = cierraLista;
+document.onkeydown = e => { if(e.key==='Escape'){ cierraLista(); document.querySelector('.capas').open = false; } };
+document.addEventListener('pointerdown',e=>{ const d = document.querySelector('.capas'); if(d.open&&!d.contains(e.target)) d.open = false; });
+
+/* ---------- arranque ---------- */
+function icono(t){ const c = document.createElement('canvas'); c.width = c.height = 44; const g = c.getContext('2d'); g.lineWidth = 4; g.strokeStyle = '#0d1d24'; g.lineJoin = 'round'; g.beginPath();
+  if(t==='cima'){ g.moveTo(22,4);g.lineTo(42,40);g.lineTo(2,40); g.fillStyle = '#ff5a36'; } else if(t==='pueblo'){ g.rect(9,9,26,26); g.fillStyle = '#ffe9a8'; } else if(t==='pico'){ g.moveTo(22,8);g.lineTo(38,38);g.lineTo(6,38); g.fillStyle = '#fff'; } else if(t==='refugio'){ g.moveTo(22,5);g.lineTo(40,21);g.lineTo(35,21);g.lineTo(35,39);g.lineTo(9,39);g.lineTo(9,21);g.lineTo(4,21); g.fillStyle = '#f4bd1a'; } else { g.arc(22,24,14,0,7); g.fillStyle = '#ff5fb0'; }
+  g.closePath(); g.stroke(); g.fill(); return g.getImageData(0,0,44,44); }
+if(m3){
+  const oM = new ResizeObserver(()=>{ if($('p3').clientWidth) m3.resize(); }); oM.observe($('p3'));
+  setTimeout(()=>document.querySelectorAll('.maplibregl-compact-show').forEach(e=>{ e.classList.remove('maplibregl-compact-show'); e.removeAttribute('open'); }),7000);
+  const fallo = {};
+  m3.on('error',e=>{ const s = e.sourceId; if(!s||!navigator.onLine) return; fallo[s] = (fallo[s]||0)+1; if(fallo[s]!==5) return; if(s==='dem') avisa('No llega el relieve y el mapa se verá plano. Revisa la conexión y recarga.'); else if(/^(foto|mtn)/.test(s)) avisa('El IGN no responde. Verás la imagen de satélite, con menos detalle.'); });
+  m3.on('load',()=>{ listo = true; ['pico','refugio','paso','cima','pueblo'].forEach(t=>m3.addImage(t,icono(t))); sol(); dibuja(); if(modo!=='m2') m3.flyTo({...ZONAS[zona].vista,duration:calma?0:5500,curve:1.3}); });
+  m3.on('idle',despeja);
+  m3.on('click',e=>{ const p = e.point, cm = m3.queryRenderedFeatures([[p.x-5,p.y-5],[p.x+5,p.y+5]],{layers:['ref','cim']})[0]; if(cm){ const c = (cm.layer.id==='ref'?refugios:cimas).find(x=>x.n===cm.properties.n); if(c) return iraCima(c); } const f = m3.queryRenderedFeatures([[p.x-7,p.y-7],[p.x+7,p.y+7]],{layers:['r1']})[0]; if(f&&rutas.has(f.properties.id)) elige(rutas.get(f.properties.id)); });
+  for(const l of ['r1','cim','ref']){ m3.on('mousemove',l,()=>m3.getCanvas().style.cursor='pointer'); m3.on('mouseleave',l,()=>m3.getCanvas().style.cursor=''); }
+}
+ponModo(m3?(innerWidth>=1200?'md':'m3'):'m2'); irZona('ordesa');
+if(!navigator.onLine) sinRed();
+window.my3d = {m3,l2,rutas};
+}
+</script>
+</body>
+</html>
