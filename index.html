@@ -497,7 +497,7 @@ async function carga(caja,clave){
     const eq = new Map(), cares = {}; // caminos conocidos que no están como ruta señalizada
     for(const e of es){ const t = e.tags||{};
       if(e.type==='relation'&&t.route){ const r = relacion(e); if(r&&!(rutas.has(r.id)&&!rutas.get(r.id).parcial)) rutas.set(r.id,r); }
-      else if(e.type==='way'&&e.geometry&&t.highway){ if(/del Cares/.test(t.name||'')&&t.highway!=='via_ferrata'){ (cares[t.name]??=[]).push(...trozos(e.geometry)); continue; } const n = t.name||(t.highway==='via_ferrata'?'Vía ferrata sin nombre':'Paso equipado sin nombre'), k = t.name||'w'+e.id; if(!eq.has(k)) eq.set(k,{n,w:[]}); eq.get(k).w.push(...trozos(e.geometry)); }
+      else if(e.type==='way'&&e.geometry&&t.highway){ if(/del Cares/.test(t.name||'')&&t.highway!=='via_ferrata'){ if(/^(Ruta|Senda)/.test(t.name)) (cares['Ruta del Cares']??=[]).push(...trozos(e.geometry)); continue; } const n = t.name||(t.highway==='via_ferrata'?'Vía ferrata sin nombre':'Paso equipado sin nombre'), k = t.name||'w'+e.id; if(!eq.has(k)) eq.set(k,{n,w:[]}); eq.get(k).w.push(...trozos(e.geometry)); }
       else if(t.place) ponPueblo(t,e.lon,e.lat);
       else if(t.natural==='peak'||t.tourism){ const p = e.center||e; if(p.lat&&!(t.tourism&&refugios.some(c=>dist([c.x,c.y],[p.lon,p.lat])<250))&&!(t.natural&&cimas.some(c=>dist([c.x,c.y],[p.lon,p.lat])<220))) lugares.set(e.type+e.id,{n:t.name,x:p.lon,y:p.lat,t:t.natural?'pico':'refugio',e:parseFloat(t.ele)||0}); }
     }
