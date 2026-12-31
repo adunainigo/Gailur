@@ -259,7 +259,7 @@ const REFUGIOS = [["Baiau",1.42923,42.59753,2517,"Pirineo español","9","7 km so
 const cajaDe = p => [p.x-.09,p.y-.062,p.x+.09,p.y+.062];
 const claveDe = p => 'z-'+p.n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const enBBox = c => [c[1],c[0],c[3],c[2]].map(v=>v.toFixed(4)).join();
-const consulta = c => { const b = enBBox(c); return `[out:json][timeout:90];rel[type=route][route~"^(hiking|foot)$"](${b});out geom(${b});(way[highway=via_ferrata](${b});way[highway=path][~"^(safety_rope|rungs|ladder|assisted_trail)$"~"^yes$"](${b});way[highway][name~"del Cares"](${b}););out geom;(node[natural=peak][name][ele](${b});nwr[tourism~"^(alpine_hut|wilderness_hut)$"][name](${b});node[place~"^(city|town|village|hamlet)$"][name](${b}););out center tags;`; };
+const consulta = c => { const b = enBBox(c); return `[out:json][timeout:90];rel[type=route][route~"^(hiking|foot)$"](${b});out geom(${b});(way[highway=via_ferrata](${b});way[highway=path][~"^(safety_rope|rungs|ladder|assisted_trail)$"~"^yes$"](${b}););out geom;(node[natural=peak][name][ele](${b});nwr[tourism~"^(alpine_hut|wilderness_hut)$"][name](${b});node[place~"^(city|town|village|hamlet)$"][name](${b}););out center tags;`; };
 const consultaPueblos = () => { const b = enBBox(CAJAS.eh); return `[out:json][timeout:60];(node[place~"^(city|town)$"][name](${b});node[place=village][name~"^(Isaba|Izaba|Roncal|Erronkari|Ochagav|Otsagabia|Orreaga|Roncesvalles|Lesaka|Leitza|Otxandio|Areatza|Balmaseda|Zegama|Murgia|Markina)"](${b}););out center tags;`; };
 // formato compacto: coordenadas enteras (1e-5 grados) en fila; 0,0 = punto fuera de la zona
 const TAGS = ['type','route','network','ref','name','name:es','name:eu','highway','natural','tourism','place','ele'];
@@ -494,14 +494,13 @@ async function carga(caja,clave){
   $('cuenta').textContent = 'Cargando rutas de OpenStreetMap…';
   try {
     const es = await propios(clave)||await pide(consulta(caja));
-    const eq = new Map(), cares = {}; // caminos conocidos que no están como ruta señalizada
+    const eq = new Map();
     for(const e of es){ const t = e.tags||{};
       if(e.type==='relation'&&t.route){ const r = relacion(e); if(r&&!(rutas.has(r.id)&&!rutas.get(r.id).parcial)) rutas.set(r.id,r); }
-      else if(e.type==='way'&&e.geometry&&t.highway){ if(/del Cares/.test(t.name||'')&&t.highway!=='via_ferrata'){ if(/^(Ruta|Senda)/.test(t.name)) (cares['Ruta del Cares']??=[]).push(...trozos(e.geometry)); continue; } const n = t.name||(t.highway==='via_ferrata'?'Vía ferrata sin nombre':'Paso equipado sin nombre'), k = t.name||'w'+e.id; if(!eq.has(k)) eq.set(k,{n,w:[]}); eq.get(k).w.push(...trozos(e.geometry)); }
+      else if(e.type==='way'&&e.geometry&&t.highway){ const n = t.name||(t.highway==='via_ferrata'?'Vía ferrata sin nombre':'Paso equipado sin nombre'), k = t.name||'w'+e.id; if(!eq.has(k)) eq.set(k,{n,w:[]}); eq.get(k).w.push(...trozos(e.geometry)); }
       else if(t.place) ponPueblo(t,e.lon,e.lat);
       else if(t.natural==='peak'||t.tourism){ const p = e.center||e; if(p.lat&&!(t.tourism&&refugios.some(c=>dist([c.x,c.y],[p.lon,p.lat])<250))&&!(t.natural&&cimas.some(c=>dist([c.x,c.y],[p.lon,p.lat])<220))) lugares.set(e.type+e.id,{n:t.name,x:p.lon,y:p.lat,t:t.natural?'pico':'refugio',e:parseFloat(t.ele)||0}); }
     }
-    for(const n in cares){ const ls = cose(cares[n]), id = 'n'+n; if(ls.length) rutas.set(id,{id,ref:'',nombre:n,t:'otra',ls,m:largo(ls)}); }
     eq.forEach((v,k)=>{ const ls = cose(v.w); if(ls.length) rutas.set('e'+k,{id:'e'+k,ref:'',nombre:v.n,t:'eq',ls,m:largo(ls)}); });
     vistas.add(clave);
   } catch(e){ avisa('OpenStreetMap no ha respondido, así que faltan las rutas. Espera un minuto o abre un GPX tuyo.','Reintentar',()=>carga(caja,clave)); }
