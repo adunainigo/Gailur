@@ -5,6 +5,14 @@
 <p align="center">A 3D mountain map for planning hikes in Ordesa, Picos de Europa and the Basque Country.<br>
 <a href="https://adunainigo.github.io/Mendixx/"><b>Open the app</b></a></p>
 
+![2D map of the GR 11 through the Ordesa valley, with route details and elevation profile](docs/map-2d.jpg)
+
+| Ordesa valley | Route to Vega de Urriellu | Txindoki summit |
+| --- | --- | --- |
+| ![3D view of the Ordesa valley and Monte Perdido](docs/ordesa-3d.jpg) | ![3D view of a route in Picos de Europa with its elevation profile](docs/route-3d.jpg) | ![3D view of Txindoki and nearby summits](docs/summit-3d.jpg) |
+
+<sub>Screenshots: map data © OpenStreetMap contributors, SRTM; 2D map style © OpenTopoMap (CC BY-SA); trail overlay © Waymarked Trails; aerial imagery PNOA CC BY 4.0 scne.es and IGN France.</sub>
+
 ## Features
 
 - **Linked 3D and 2D maps** with aerial imagery and topographic layers
