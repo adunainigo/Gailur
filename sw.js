@@ -1,5 +1,5 @@
 // Hace que la app abra sin cobertura y recuerda los mapas ya vistos.
-const APP = 'mendix-app-2', VISTO = 'mendix-visto', TOPE = 1500;
+const APP = 'mendix-app-3', VISTO = 'mendix-visto', TOPE = 1500;
 const CDN = 'https://cdn.jsdelivr.net/npm/';
 const BASE = ['./', 'manifest.webmanifest', 'icono-192.png',
   CDN + 'maplibre-gl@5.24.1/dist/maplibre-gl.css', CDN + 'maplibre-gl@5.24.1/dist/maplibre-gl.js',
