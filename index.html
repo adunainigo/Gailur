@@ -373,6 +373,7 @@ capas2.mtn = L.tileLayer(MTN,{crossOrigin:'anonymous',maxNativeZoom:17,maxZoom:1
 capas2.foto = L.tileLayer(PNOA,{crossOrigin:'anonymous',maxZoom:19,attribution:A_IGN});
 const wmt = L.tileLayer('https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png',{maxNativeZoom:17,maxZoom:19,opacity:.65,attribution:'<a href="https://hiking.waymarkedtrails.org">Waymarked Trails</a>'}).addTo(l2);
 const lienzo = L.canvas({tolerance:8});
+const o2 = new ResizeObserver(()=>{ if($('p2').clientWidth){ const b = bloqueo; bloqueo = true; l2.invalidateSize(false); bloqueo = b; } }); o2.observe($('p2'));
 const g2 = L.layerGroup().addTo(l2), s2 = L.layerGroup().addTo(l2);
 
 /* ---------- los dos mapas se mueven juntos ---------- */
@@ -606,7 +607,7 @@ const oPer = new ResizeObserver(()=>{ if(elegida) pintaPerfil(cur); }); oPer.obs
 
 /* ---------- elegir ruta ---------- */
 const encuadra = r => { const c = [180,90,-180,-90]; r.ls.flat().forEach(p=>{ c[0]=Math.min(c[0],p[0]);c[1]=Math.min(c[1],p[1]);c[2]=Math.max(c[2],p[0]);c[3]=Math.max(c[3],p[1]); });
-  if(modo==='m2'||!m3) l2.fitBounds([[c[1],c[0]],[c[3],c[2]]],{padding:[50,50],maxZoom:16}); else m3.fitBounds([[c[0],c[1]],[c[2],c[3]]],{padding:{top:90,left:50,right:60,bottom:130},maxZoom:15,pitch:58,bearing:m3.getBearing(),duration:calma?0:2200}); };
+  if(modo==='m2'||!m3){ l2.invalidateSize(false); l2.fitBounds([[c[1],c[0]],[c[3],c[2]]],{padding:[50,50],maxZoom:16}); } else m3.fitBounds([[c[0],c[1]],[c[2],c[3]]],{padding:{top:90,left:50,right:60,bottom:130},maxZoom:15,pitch:58,bearing:m3.getBearing(),duration:calma?0:2200}); };
 async function elige(r,mueve=true){
   para(); cursor(null); elegida = r; perfil = null; $('ficha').hidden = !r; if(r) $('fichaR').hidden = true; else fichaRef(cima&&cima.ref?cima:null); cierraLista();
   s2.clearLayers(); listo&&m3.getSource('sel').setData({type:'FeatureCollection',features:r?[lin(r)]:[]}); dibuja(); if(!r) return;
