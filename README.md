@@ -3,7 +3,7 @@
 <h1 align="center">Gailur</h1>
 
 <p align="center">A 3D mountain map for planning hikes in Ordesa, Picos de Europa and the Basque Country.<br>
-<a href="https://adunainigo.github.io/Mendixx/"><b>Open the app</b></a></p>
+<a href="https://adunainigo.github.io/Gailur/"><b>Open the app</b></a></p>
 
 ![2D map of the GR 11 through the Ordesa valley, with route details and elevation profile](docs/map-2d.jpg)
 
