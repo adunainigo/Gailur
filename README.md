@@ -1,6 +1,6 @@
-<p align="center"><img src="icono.svg" width="96" alt="Mendix logo"></p>
+<p align="center"><img src="icono.svg" width="96" alt="Gailur logo"></p>
 
-<h1 align="center">Mendix</h1>
+<h1 align="center">Gailur</h1>
 
 <p align="center">A 3D mountain map for planning hikes in Ordesa, Picos de Europa and the Basque Country.<br>
 <a href="https://adunainigo.github.io/Mendixx/"><b>Open the app</b></a></p>
@@ -27,7 +27,7 @@ The interface is in Spanish.
 
 ## Safety
 
-Mendix is a planning aid, not a navigation tool. Trail data is crowdsourced and may be incomplete or out of date; times and ascents are estimates. Check conditions locally before you go.
+Gailur is a planning aid, not a navigation tool. Trail data is crowdsourced and may be incomplete or out of date; times and ascents are estimates. Check conditions locally before you go.
 
 ## Data sources
 
